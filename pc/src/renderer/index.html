@@ -1457,8 +1457,13 @@ addEventListener("drop",e=>{if(e.dataTransfer.files.length){addFiles(e.dataTrans
  ["yt","files","queue","help"].forEach(t=>$("#tab-"+t).hidden=t!=="files")}});
 
 /* tabs */
-$$(".tab").forEach(b=>b.onclick=()=>{$$(".tab").forEach(x=>x.classList.toggle("on",x===b));
- ["yt","files","queue","help"].forEach(t=>$("#tab-"+t).hidden=t!==b.dataset.tab)});
+function switchTab(name){
+ const tab=$(".tab").find(b=>b.dataset.tab===name);
+ if(!tab)return;
+ $(".tab").forEach(b=>b.classList.toggle("on",b===tab));
+ ["yt","files","queue","help"].forEach(t=>{const panel=$("#tab-"+t);if(panel)panel.hidden=t!==name});
+}
+$(".tab").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
 
 /* ---------- Demos sintetizados ---------- */
 function wavBlob(buffer){

@@ -1,0 +1,89 @@
+name: Compilar Virtual DJ Pocoyito Pro para Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "pc/**"
+      - ".github/workflows/build-windows.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-windows
+  cancel-in-progress: false
+
+jobs:
+  build-windows:
+    name: Instalador Windows x64
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: pc/package-lock.json
+
+      - name: Generar icono de la app
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check pillow
+          python pc/build/generate-icon.py
+
+      - name: Instalar dependencias
+        working-directory: pc
+        run: npm ci
+
+      - name: Compilar instalador NSIS
+        working-directory: pc
+        run: npm run dist:win
+
+      - name: Verificar instalador
+        shell: pwsh
+        run: |
+          $installer = "pc/dist/Virtual-DJ-Pocoyito-Pro-Setup-1.0.0.exe"
+          if (-not (Test-Path $installer)) { throw "No se generó el instalador" }
+          $size = (Get-Item $installer).Length
+          Write-Host "Instalador: $installer ($size bytes)"
+          if ($size -lt 50MB) { throw "El instalador es demasiado pequeño: $size bytes" }
+          Get-FileHash $installer -Algorithm SHA256 | Format-List
+
+      - name: Guardar instalador como artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Virtual-DJ-Pocoyito-Pro-Windows
+          path: |
+            pc/dist/Virtual-DJ-Pocoyito-Pro-Setup-1.0.0.exe
+            pc/README-PC.md
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publicar instalador en GitHub Releases
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "pc-v1.0.0"
+          $installer = "pc/dist/Virtual-DJ-Pocoyito-Pro-Setup-1.0.0.exe"
+          $notes = @"
+          Virtual DJ Pocoyito Pro para Windows 10/11 de 64 bits.
+
+          Incluye biblioteca local persistente, YouTube/YT Music sin puente, EQ, filtro, FX, sampler, MIDI con aprendizaje, AutoDJ y grabación local.
+
+          El instalador no tiene firma digital comercial todavía; Windows SmartScreen puede pedir confirmación con Más información > Ejecutar de todas formas.
+          "@
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag $installer "pc/README-PC.md" --title "Virtual DJ Pocoyito Pro 1.0.0 para PC" --notes $notes
+          } else {
+            gh release upload $tag $installer "pc/README-PC.md" --clobber
+          }

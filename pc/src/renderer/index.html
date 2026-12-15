@@ -890,7 +890,7 @@ let savedTracks=[];
 const files=JSON.parse(localStorage.getItem("vjdj-biblioteca-pc")||"[]");
 const desktopAPI=window.pocoyitoDesktop||null;
 if(desktopAPI)document.body.classList.add("desktop");
-function serializableTrack(t){return t&&(t.youtubeId||t.id||t.playlistId)?{youtubeId:t.youtubeId||t.id||"",playlistId:t.playlistId||"",title:t.title||"Video de YouTube",artist:t.artist||"",source:t.source||"YouTube",duration:t.duration||0,thumbnail:t.thumbnail||"",url:t.url||""}:null}
+function serializableTrack(t){return t&&t.desktopPath?{title:t.title||"Archivo local",artist:t.artist||"Archivo local",source:"Biblioteca PC",desktopPath:t.desktopPath,duration:t.duration||0}:null}
 function persistLibrary(){
  try{
   localStorage.setItem("vjdj-cola-youtube",JSON.stringify(queue.map(serializableTrack).filter(Boolean).slice(0,100)));
@@ -952,7 +952,7 @@ function detectKey(ab){
   return best.label;
  }catch(e){return ""}
 }
-async function loadBlob(d,blob,track){
+async async function loadBlob(d,blob,track){
  ensureAudio();
  d.mode="local";d.ytVideoId="";d.ytPlaylistId="";d.pendingYt=null;d.pendingPlay=false;d.ytState=-1;d.ytTime=0;d.ytDuration=0;
  if(d.yt&&d.ytReady){try{d.yt.pauseVideo()}catch(e){}}
@@ -1130,12 +1130,12 @@ function pushHistory(d){if(!d.title)return;const key=d.title+"|"+d.source+"|"+(d
  if(history[0]&&history[0].key===key)return;history.unshift({key,title:d.title,artist:d.artist,source:d.source,track:d.track});history.splice(50);renderQueue()}
 function renderSaved(){
  const box=$("#savedList");if(!box)return;
- box.innerHTML=savedTracks.length?"":"<span class='small'>Sin temas guardados. Usa “★ Guardar” en un resultado de YouTube.</span>";
+ box.innerHTML=savedTracks.length?"":"<span class='small'>Todavía no tienes temas guardados. Usa “★ Guardar” en tu biblioteca local.</span>";
  savedTracks.forEach((t,i)=>{const div=document.createElement("div");div.className="track";
   const img=document.createElement("img");img.alt="";img.src=t.thumbnail||(t.youtubeId?"https://i.ytimg.com/vi/"+t.youtubeId+"/hqdefault.jpg":"");
   div.innerHTML=`<div class="grow"><div class="t"></div><div class="small"></div></div>`;
   div.prepend(img);div.querySelector(".t").textContent=t.title;
-  div.querySelector(".small").textContent=(t.artist||"")+" · "+(t.source||"YouTube")+(t.duration?" · "+fmt(t.duration):"");
+  div.querySelector(".small").textContent=(t.artist||"")+" · "+(t.source||"Biblioteca local")+(t.duration?" · "+fmt(t.duration):"");
   div.append(btn("Deck A",()=>loadTrack(decks[0],t).catch(()=>{})),btn("Deck B",()=>loadTrack(decks[1],t).catch(()=>{})),
    btn("+ Cola",()=>{queue.push(t);renderQueue()}),btn("Quitar",()=>{savedTracks.splice(i,1);persistLibrary();renderSaved()}));
   box.append(div)});
@@ -1423,6 +1423,7 @@ function renderFiles(){
   div.append(btn("Deck A",()=>loadTrack(decks[0],t).catch(e=>setState(decks[0],e.message,true))),
    btn("Deck B",()=>loadTrack(decks[1],t).catch(e=>setState(decks[1],e.message,true))),
    btn("+ Cola",()=>{queue.push(t);renderQueue()}),
+   btn("★ Guardar",()=>{if(!t.desktopPath){setState(decks[0],"Para guardar entre sesiones, agrega el archivo a la Biblioteca PC.",true);return}if(savedTracks.some(x=>x.desktopPath===t.desktopPath))return;savedTracks.unshift({...t});persistLibrary();renderSaved()}),
    btn("Quitar",()=>{files.splice(i,1);persistLibrary();renderFiles()}));
   box.append(div)});
 }

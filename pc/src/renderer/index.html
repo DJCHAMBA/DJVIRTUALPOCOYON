@@ -219,7 +219,7 @@ body.sandbox .top{outline:3px solid #facc15}
     <button id="saveApiKey">Guardar clave</button><span class="small">Se guarda solo en este navegador. Restringe tu clave por dominio en Google Cloud.</span></div>
    </details>
   </div>
-  <div id="tab-files" hidden>
+  <div id="tab-files">
    <div class="row">
     <button id="desktopOpenFiles" class="desktopOnly">Abrir archivos de música</button>
     <button id="desktopOpenFolder" class="desktopOnly">Abrir carpeta / biblioteca</button>
@@ -657,7 +657,7 @@ $("#chA").addEventListener("input",()=>decks[0]&&applyDeck(decks[0]));
 $("#chB").addEventListener("input",()=>decks[1]&&applyDeck(decks[1]));
 $("#masterVol").addEventListener("input",()=>{applyMaster();saveSettings()});
 $("#saveApiKey").onclick=()=>{saveSettings();$("#ytStatus").textContent=$("#ytApiKey").value?"Clave guardada en este navegador. La búsqueda usará YouTube Data API.":"Clave borrada. La búsqueda usará proveedores públicos.";$("#ytStatus").className="status oktext"};
-$("#openYtMusic").onclick=()=>{};
+/* YouTube launcher removed in local-only mode. */
 $("#samplerVol").addEventListener("input",()=>{applyMaster();saveSettings()});
 $("#xfCurve").addEventListener("change",()=>{applyXfader();saveSettings()});
 $("#xfDur").addEventListener("change",saveSettings);
@@ -884,9 +884,9 @@ function setBpm(d,v,est){d.bpm=v;d.bpmEst=est;d.q("bpm").value=v.toFixed(1);
  d.q("bpmNote").textContent=est?"(estimado)":"";updateTempo(d);applyDeck(d)}
 
 /* ---------- Carga de temas / waveform / BPM ---------- */
-const queue=JSON.parse(localStorage.getItem("vjdj-cola-youtube")||"[]");
-const history=JSON.parse(localStorage.getItem("vjdj-historial-youtube")||"[]");
-let savedTracks=JSON.parse(localStorage.getItem("vjdj-biblioteca-youtube")||"[]");
+const queue=[];
+const history=[];
+let savedTracks=[];
 const files=JSON.parse(localStorage.getItem("vjdj-biblioteca-pc")||"[]");
 const desktopAPI=window.pocoyitoDesktop||null;
 if(desktopAPI)document.body.classList.add("desktop");

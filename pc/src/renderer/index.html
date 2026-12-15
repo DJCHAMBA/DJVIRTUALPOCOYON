@@ -450,7 +450,7 @@ function updateModeUI(d){
 }
 
 const blockedYtIds=new Set(JSON.parse(localStorage.getItem("vjdj-yt-bloqueados")||"[]"));
-blockedYtIds.add("A2VpR8HahKc"); // Daft Punk One More Time Official Audio: bloqueado incrustado, verificado en la PC de juanito
+blockedYtIds.add("A2VpR8HahKc");blockedYtIds.add("WYhv-hR6Q2U"); // Daft Punk One More Time Official Audio: bloqueado incrustado, verificado en la PC de juanito
 function rememberBlockedYt(id){
  if(!id)return;blockedYtIds.add(id);
  try{localStorage.setItem("vjdj-yt-bloqueados",JSON.stringify([...blockedYtIds].slice(-300)))}catch(e){}

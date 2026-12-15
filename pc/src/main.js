@@ -1,4 +1,5 @@
-const { app, BrowserWindow, dialog, ipcMain, Menu, shell, powerSaveBlocker, session } = require("electron");
+const { app, BrowserWindow, dialog, ipcMain, Menu, shell, powerSaveBlocker, session, protocol, net } = require("electron");
+const { pathToFileURL } = require("url");
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
@@ -19,6 +20,9 @@ const MIME_TYPES = {
   ".aif": "audio/aiff"
 };
 
+protocol.registerSchemesAsPrivileged([
+  { scheme: "vdjfile", privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }
+]);
 let mainWindow = null;
 let server = null;
 let serverPort = 0;
@@ -198,7 +202,7 @@ function fileUrl(filePath) {
   const resolved = path.resolve(String(filePath || ""));
   if (!allowedFiles.has(resolved)) registerFiles([resolved]);
   if (!allowedFiles.has(resolved)) throw new Error("Ese archivo no está en la biblioteca PC");
-  return `http://127.0.0.1:${serverPort}/local-file?token=${accessToken}&path=${encodeURIComponent(resolved)}`;
+  return `vdjfile://local/${accessToken}/${encodeURIComponent(resolved)}`;
 }
 
 function buildMenu() {
@@ -261,6 +265,23 @@ function buildMenu() {
 
 async function createWindow() {
   await startLocalServer();
+  try {
+    protocol.handle("vdjfile", async (request) => {
+      const url = new URL(request.url);
+      const parts = url.pathname.split("/").filter(Boolean);
+      const token = parts.shift();
+      const filePath = decodeURIComponent(parts.join("/"));
+      const resolved = path.resolve(filePath);
+      if (token !== accessToken || !allowedFiles.has(resolved) || !isAudioFile(resolved)) {
+        return new Response("No permitido", { status: 403 });
+      }
+      const response = await net.fetch(pathToFileURL(resolved).toString());
+      const headers = new Headers(response.headers);
+      headers.set("Access-Control-Allow-Origin", "*");
+      headers.set("Content-Type", MIME_TYPES[path.extname(resolved).toLowerCase()] || "application/octet-stream");
+      return new Response(response.body, { status: response.status, headers });
+    });
+  } catch {}
 
   session.defaultSession.setPermissionRequestHandler((_webContents, permission, callback) => {
     callback(["midi", "midiSysex", "media", "fullscreen"].includes(permission));
@@ -321,6 +342,17 @@ async function createWindow() {
           before.searchMs = Math.round(performance.now() - searchStart);
           before.searchResults = document.querySelectorAll("#results .track").length;
           before.searchStatus = document.querySelector("#ytStatus")?.textContent || "";
+          before.origin = location.origin;
+          const firstDeckBtn = document.querySelector("#results .track button");
+          if (firstDeckBtn) {
+            firstDeckBtn.click();
+            await wait(25000);
+            before.ytTitle = document.querySelector('#deck0 [data-r="title"]')?.textContent || "";
+            before.ytState = document.querySelector('#deck0 [data-r="state"]')?.textContent || "";
+            before.ytTime1 = document.querySelector('#deck0 [data-r="time"]')?.textContent || "";
+            await wait(4000);
+            before.ytTime2 = document.querySelector('#deck0 [data-r="time"]')?.textContent || "";
+          }
           return before;
         })()`);
         console.log("VDJ_SMOKE_RESULT " + JSON.stringify(result));
@@ -342,14 +374,23 @@ async function createWindow() {
   });
   mainWindow.webContents.on("will-navigate", (event, url) => {
     const allowed = `http://127.0.0.1:${serverPort}/`;
-    if (!url.startsWith(allowed)) {
+    if (!url.startsWith(allowed) && !url.startsWith("https://djchamba.github.io/DJVIRTUALPOCOYON/")) {
       event.preventDefault();
       if (/^https?:\/\//i.test(url)) shell.openExternal(url);
     }
   });
 
   buildMenu();
-  await mainWindow.loadURL(`http://127.0.0.1:${serverPort}/`);
+  const localUrl = `http://127.0.0.1:${serverPort}/`;
+  if (process.env.VDJ_FORCE_LOCAL === "1") {
+    await mainWindow.loadURL(localUrl);
+  } else {
+    try {
+      await mainWindow.loadURL(`https://djchamba.github.io/DJVIRTUALPOCOYON/?app=${encodeURIComponent(app.getVersion())}`);
+    } catch {
+      await mainWindow.loadURL(localUrl);
+    }
+  }
 }
 
 ipcMain.handle("desktop:open-files", async () => {

@@ -253,7 +253,7 @@ function buildMenu() {
               type: "info",
               title: "Virtual DJ Pocoyito Pro",
               message: `Virtual DJ Pocoyito Pro ${app.getVersion()}`,
-              detail: "Cabina DJ para PC con biblioteca local, YouTube oficial sin puente, EQ, FX, sampler, MIDI, AutoDJ y grabación local."
+              detail: "Cabina DJ para PC enfocada en archivos locales, con dos decks, EQ, FX, sampler, MIDI, AutoDJ y grabación local."
             });
           }
         }
@@ -336,12 +336,7 @@ async function createWindow() {
           before.demoBpm = document.querySelector('#deck0 [data-r="bpm"]')?.value || "";
           before.demoState = document.querySelector('#deck0 [data-r="state"]')?.textContent || "";
           if (window.__vdjSelfTest) before.selfTest = await window.__vdjSelfTest();
-          const searchStart = performance.now();
-          document.querySelector("#q").value = "daft punk one more time";
-          if (typeof doSearch === "function") await doSearch();
-          before.searchMs = Math.round(performance.now() - searchStart);
-          before.searchResults = document.querySelectorAll("#results .track").length;
-          before.searchStatus = document.querySelector("#ytStatus")?.textContent || "";
+          before.localOnly = !document.querySelector('[data-tab="yt"]');
           before.origin = location.origin;
           const firstDeckBtn = document.querySelector("#results .track button");
           if (firstDeckBtn) {
@@ -382,15 +377,7 @@ async function createWindow() {
 
   buildMenu();
   const localUrl = `http://127.0.0.1:${serverPort}/`;
-  if (process.env.VDJ_FORCE_LOCAL === "1") {
-    await mainWindow.loadURL(localUrl);
-  } else {
-    try {
-      await mainWindow.loadURL(`https://djchamba.github.io/DJVIRTUALPOCOYON/?app=${encodeURIComponent(app.getVersion())}`);
-    } catch {
-      await mainWindow.loadURL(localUrl);
-    }
-  }
+  await mainWindow.loadURL(localUrl);
 }
 
 ipcMain.handle("desktop:open-files", async () => {

@@ -446,7 +446,8 @@ function updateModeUI(d){
   ?"YouTube oficial: mini reproductor abajo. EQ/FX/stems/grabación de este audio no, porque YouTube no lo entrega a la app."
   :"Modo local/demo: EQ, filtro, FX, waveform, scratch y grabación completos.";
  d.q("keylock").disabled=false;
- d.q("keylock").title=yt?"Master Tempo: YouTube conserva el tono al cambiar velocidad":"Master Tempo: cambia velocidad sin cambiar el tono";
+ d.q("keylock").textContent=yt?"MASTER TEMPO (YT)":"MASTER TEMPO "+(d.masterTempo?"ON":"OFF");
+ d.q("keylock").title=yt?"Master Tempo: YouTube siempre conserva el tono al cambiar velocidad":"Master Tempo: cambia velocidad sin cambiar el tono";
 }
 
 const blockedYtIds=new Set(JSON.parse(localStorage.getItem("vjdj-yt-bloqueados")||"[]"));
@@ -528,6 +529,39 @@ function applyYouTubeVolume(d){
 function applyYouTubeVolumes(){decks.forEach(applyYouTubeVolume)}
 function impulse(dur=2.2,decay=2.5){const rate=AC.sampleRate,len=rate*dur,buf=AC.createBuffer(2,len,rate);
  for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,decay)}return buf}
+
+function makePitchShifter(ctx){
+ const node=ctx.createScriptProcessor(1024,2,2);
+ const GRAIN=2048,SIZE=32768,MASK=SIZE-1;
+ const bufs=[new Float32Array(SIZE),new Float32Array(SIZE)];
+ let write=0,phase=0,read=0;
+ node.ratio=1;
+ node.onaudioprocess=e=>{
+  const ratio=node.ratio||1;
+  const inL=e.inputBuffer.getChannelData(0),inR=e.inputBuffer.numberOfChannels>1?e.inputBuffer.getChannelData(1):inL;
+  const outL=e.outputBuffer.getChannelData(0),outR=e.outputBuffer.getChannelData(1);
+  if(Math.abs(ratio-1)<0.001){outL.set(inL);outR.set(inR);
+   for(let i=0;i<inL.length;i++){bufs[0][write&MASK]=inL[i];bufs[1][write&MASK]=inR[i];write++}
+   read=write-GRAIN;phase=0;return}
+  for(let i=0;i<inL.length;i++){
+   bufs[0][write&MASK]=inL[i];bufs[1][write&MASK]=inR[i];write++;
+   let l=0,r=0;
+   for(let g=0;g<2;g++){
+    const ph=(phase+g*0.5)%1;
+    const win=Math.sin(Math.PI*ph);const w=win*win;
+    const pos=read+(g?GRAIN/2:0);
+    const idx=Math.floor(pos),frac=pos-idx;
+    l+=w*(bufs[0][idx&MASK]*(1-frac)+bufs[0][(idx+1)&MASK]*frac);
+    r+=w*(bufs[1][idx&MASK]*(1-frac)+bufs[1][(idx+1)&MASK]*frac);
+   }
+   outL[i]=l;outR[i]=r;
+   read+=ratio;phase+=1/GRAIN;
+   if(phase>=1){phase-=1;read=write-GRAIN}
+   if(write-read>GRAIN*2||write-read<0)read=write-GRAIN;
+  }
+ };
+ return node;
+}
 function ensureAudio(){
  if(AC){if(AC.state==="suspended")AC.resume();return AC}
  AC=new (window.AudioContext||window.webkitAudioContext)({latencyHint:"interactive"});
@@ -549,7 +583,7 @@ function ensureAudio(){
   d.high=AC.createBiquadFilter();d.high.type="highshelf";d.high.frequency.value=8000;
   d.filt=AC.createBiquadFilter();d.filt.type="lowpass";d.filt.frequency.value=20000;
   d.dry=AC.createGain();d.chan=AC.createGain();d.xgain=AC.createGain();d.analyser=AC.createAnalyser();d.analyser.fftSize=1024;
-  d.src.connect(d.trimN);d.trimN.connect(d.low);d.low.connect(d.mid);d.mid.connect(d.high);d.high.connect(d.filt);
+  d.pitch=makePitchShifter(AC);d.src.connect(d.pitch);d.pitch.connect(d.trimN);d.trimN.connect(d.low);d.low.connect(d.mid);d.mid.connect(d.high);d.high.connect(d.filt);
   d.filt.connect(d.dry);d.dry.connect(d.chan);d.chan.connect(d.xgain);d.xgain.connect(master);d.xgain.connect(d.analyser);
   // Echo
   d.echoIn=AC.createGain();d.echo=AC.createDelay(2);d.echoFb=AC.createGain();d.echoFb.gain.value=.38;d.echoWet=AC.createGain();d.echoWet.gain.value=0;
@@ -653,8 +687,8 @@ function tempoPct(d){return d.q("tempo").value/100*$("#tempoRange").value}
 function effBpm(d){return d.bpm?d.bpm*(1+tempoPct(d)/100):0}
 function updateTempo(d){
  const p=tempoPct(d);
- const keyFactor=Math.pow(2,(d.keyShift||0)/12);
- const desired=clamp((1+p/100)*keyFactor*(1+(d.bend||0)),.01,3.2);
+ const desired=clamp((1+p/100)*(1+(d.bend||0)),.01,3.2);
+ if(d.pitch)d.pitch.ratio=Math.pow(2,(d.keyShift||0)/12);
  let actual=desired;
  if(isYT(d)){
   let rates=[.25,.5,.75,1,1.25,1.5,1.75,2];
@@ -662,12 +696,12 @@ function updateTempo(d){
   actual=rates.reduce((best,r)=>Math.abs(r-desired)<Math.abs(best-desired)?r:best,rates[0]);
   d.ytRate=actual;
   if(d.yt&&d.ytReady){try{d.yt.setPlaybackRate(actual)}catch(e){}}
- }else{d.audio.playbackRate=desired;d.audio.preservesPitch=!!d.masterTempo&&!d.keyShift}
+ }else{d.audio.playbackRate=desired;d.audio.preservesPitch=!!d.masterTempo}
  const actualPct=(actual-1)*100;
  d.q("tempoVal").textContent=(p>=0?"+":"")+p.toFixed(1)+"% · "+actual.toFixed(2)+"x"
   +(d.masterTempo?" · tono fijo":" · tono "+(actual>0?(12*Math.log2(actual)).toFixed(1):"—")+" st")
   +(isYT(d)&&Math.abs(actualPct-p)>.05?" · YouTube "+(actualPct>=0?"+":"")+actualPct.toFixed(0)+"%":"")
-  +(d.bpm?" · "+effBpm(d).toFixed(1)+" BPM":"");
+  +(d.keyShift?" · KEY "+(d.keyShift>0?"+":"")+d.keyShift+" st":"")+(d.bpm?" · "+effBpm(d).toFixed(1)+" BPM":"");
 }
 
 function snapTime(d,t){
@@ -763,7 +797,7 @@ decks.forEach(d=>{
  q("keylock").onclick=e=>{
   d.masterTempo=!d.masterTempo;
   const on=d.masterTempo;
-  if(!isYT(d))d.audio.preservesPitch=on&&!d.keyShift;
+  if(!isYT(d))d.audio.preservesPitch=on;
   e.target.textContent="MASTER TEMPO "+(on?"ON":"OFF");e.target.classList.toggle("on",on);
   updateTempo(d);
   setState(d,isYT(d)
@@ -807,8 +841,11 @@ decks.forEach(d=>{
   b.addEventListener("pointerdown",()=>{d.bend=val;updateTempo(d)});
   ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>{d.bend=0;updateTempo(d)}))};
  bendHold("bendDown",-.08);bendHold("bendUp",.08);
- q("keyDown").onclick=()=>{d.keyShift=clamp(d.keyShift-1,-12,12);updateTempo(d);setState(d,"Key shift "+d.keyShift+" semitonos")};
- q("keyUp").onclick=()=>{d.keyShift=clamp(d.keyShift+1,-12,12);updateTempo(d);setState(d,"Key shift "+d.keyShift+" semitonos")};
+ const keyMsg=()=>isYT(d)
+  ?setState(d,"KEY no se puede en YouTube: no entrega el audio a la app. Carga el archivo local o un demo y KEY sí cambia el tono sin cambiar el tempo.",true)
+  :setState(d,"KEY "+(d.keyShift>0?"+":"")+d.keyShift+" semitonos · tempo igual");
+ q("keyDown").onclick=()=>{if(isYT(d)){keyMsg();return}d.keyShift=clamp(d.keyShift-1,-12,12);updateTempo(d);keyMsg()};
+ q("keyUp").onclick=()=>{if(isYT(d)){keyMsg();return}d.keyShift=clamp(d.keyShift+1,-12,12);updateTempo(d);keyMsg()};
  q("keyReset").onclick=()=>{d.keyShift=0;if(!isYT(d))d.audio.preservesPitch=!!d.masterTempo;updateTempo(d);setState(d,"Key original")};
  // loops / jumps / fx
  q("loopIn").onclick=()=>{d.loop.in=snapTime(d,deckTime(d));setState(d,"Loop IN "+fmt(d.loop.in))};
@@ -1823,6 +1860,11 @@ async function runSelfTest(){
   ok("Master Tempo OFF cambia tono",d.masterTempo===false&&d.audio.preservesPitch===false);
   d.q("keylock").click();
   ok("Master Tempo vuelve ON",d.masterTempo===true&&d.audio.preservesPitch===true);
+  const rateBefore=d.audio.playbackRate;
+  d.q("keyUp").click();d.q("keyUp").click();
+  ok("KEY +2 sin cambiar tempo",d.keyShift===2&&Math.abs(d.audio.playbackRate-rateBefore)<0.001&&Math.abs(d.pitch.ratio-Math.pow(2,2/12))<0.001);
+  d.q("keyReset").click();
+  ok("KEY 0 vuelve al tono original",d.keyShift===0&&Math.abs(d.pitch.ratio-1)<0.001);
   d.q("tempo").value=0;updateTempo(d);
   ["cue","roll","slicer","stems"].forEach(m=>{
    d.el.querySelector(`[data-padmode="${m}"]`).click();

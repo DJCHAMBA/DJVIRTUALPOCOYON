@@ -1,0 +1,1140 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark"><link rel="icon" href="data:,">
+<title>Virtual DJ Pocoyito — Sin puente</title>
+<meta name="description" content="Cabina DJ para navegador: YouTube oficial sin puente, archivos locales, EQ, FX, sampler, AutoDJ y grabación local.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07080f;color:#e8ecff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select{min-height:36px;font:inherit}button{cursor:pointer;background:#171b2e;color:#e8ecff;border:1px solid #2c3357;border-radius:8px;padding:6px 10px}button:hover{border-color:#4a558f}button.on{background:#23306b;border-color:#7dd3fc;color:#fff}button:disabled{opacity:.45;cursor:default}
+input,select{background:#0d1020;color:#fff;border:1px solid #2c3357;border-radius:8px;padding:6px 9px}
+a{color:#7dd3fc}.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;background:#0b0e1c;border-bottom:1px solid #232946;position:sticky;top:0;z-index:20}
+.logo{font-weight:900;letter-spacing:.04em;font-size:20px}.logo span{color:#22d3ee}.logo b{color:#f472b6}
+.led{width:12px;height:12px;border-radius:50%;background:#ef4444;box-shadow:0 0 10px #ef4444;display:inline-block;vertical-align:middle}.led.ok{background:#22c55e;box-shadow:0 0 10px #22c55e}.led.wait{background:#f59e0b;box-shadow:0 0 10px #f59e0b}
+.small{font-size:12px;color:#9aa3c7}.wrap{max-width:1500px;margin:0 auto;padding:10px}
+.cabina{display:grid;grid-template-columns:1fr 340px 1fr;gap:10px}
+.deck,.mixer,.panel{background:linear-gradient(180deg,#10142a,#0b0e1e);border:1px solid #262d52;border-radius:14px;padding:12px}
+.deckA{box-shadow:inset 0 3px 0 #22d3ee}.deckB{box-shadow:inset 0 3px 0 #ec4899}
+.dhead{display:flex;justify-content:space-between;gap:8px;align-items:start}.dname{font-weight:900;font-size:18px}.A{color:#22d3ee}.B{color:#f472b6}
+.title{font-weight:700;min-height:22px;word-break:break-word}.meta{display:flex;flex-wrap:wrap;gap:10px;font-variant-numeric:tabular-nums;font-size:13px;color:#c4cbec}
+canvas.wave{width:100%;height:54px;background:#05060d;border:1px solid #232946;border-radius:8px;display:block;margin-top:6px;cursor:pointer}
+canvas.zoom{height:72px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.row>*{flex:0 0 auto}
+.jogwrap{display:flex;gap:12px;align-items:center;margin-top:10px}
+.jog{width:150px;height:150px;border-radius:50%;flex:0 0 auto;position:relative;background:radial-gradient(circle at 50% 50%,#1c2242 0 34%,#0a0d1d 35% 58%,#252c52 59% 72%,#0a0d1d 73%);border:3px solid #39437a;touch-action:none;cursor:grab}
+.deckA .jog{border-color:#0e7490}.deckB .jog{border-color:#9d174d}
+.jog i{position:absolute;left:50%;top:6px;width:6px;height:26px;margin-left:-3px;border-radius:3px;background:#fff}
+.jog em{position:absolute;inset:38%;border-radius:50%;background:#11162e;border:1px solid #39437a;display:grid;place-items:center;font-style:normal;font-weight:900}
+.transport{display:flex;flex-direction:column;gap:6px;flex:1}.transport button{font-weight:800}
+.play{font-size:18px;padding:12px}.deckA .play.on{background:#155e75}.deckB .play.on{background:#831843}
+.tempo{display:flex;flex-direction:column;align-items:center;gap:2px}.tempo input{writing-mode:vertical-lr;direction:rtl;width:36px;height:150px}
+.pads{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.pad{min-height:44px;font-weight:800;font-size:12px}
+.knobs{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+.kcol{text-align:center}.kcol h4{margin:2px 0 6px}.krow{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:6px 0}
+.knob{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#39437a,#11162e 70%);border:2px solid #4a558f;position:relative;cursor:ns-resize;touch-action:none;flex:0 0 auto}
+.knob i{position:absolute;left:50%;top:3px;width:4px;height:14px;margin-left:-2px;background:#fff;border-radius:2px;transform-origin:50% 20px}
+.klabel{font-size:11px;color:#9aa3c7;width:44px;text-align:left}
+.faders{display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:center;margin-top:8px}
+.faders input{writing-mode:vertical-lr;direction:rtl;width:40px;height:150px}
+.vu{width:100%;height:14px;background:#05060d;border-radius:6px;border:1px solid #232946}
+input[type=range]{accent-color:#818cf8}
+.xf{width:100%;height:44px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px;margin-top:10px}
+.track{display:flex;gap:10px;background:#0d1020;border:1px solid #262d52;border-radius:10px;padding:8px;align-items:center}
+.track img{width:72px;height:54px;object-fit:cover;border-radius:6px;background:#1c2242}
+.track .grow{flex:1;min-width:0}.track .t{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.sampler{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.sampler button{min-height:52px;font-weight:800}
+details{margin-top:10px}summary{cursor:pointer;padding:8px 0;font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mt{margin-top:10px}
+.status{min-height:20px;font-size:13px}.err{color:#fca5a5}.oktxt{color:#86efac}
+#dropHint{display:none;position:fixed;inset:12px;border:3px dashed #22d3ee;border-radius:18px;background:rgba(5,10,25,.88);z-index:50;place-items:center;font-size:26px;font-weight:900;pointer-events:none}
+kbd{background:#1c2242;border:1px solid #39437a;border-bottom-width:3px;border-radius:5px;padding:1px 6px}
+.ytbox{margin-top:8px;background:#05060d;border:1px solid #232946;border-radius:10px;overflow:hidden;aspect-ratio:16/9;display:none}
+.ytbox.on{display:block}.ytbox iframe{width:100%;height:100%;border:0;display:block}
+.modeNote{margin-top:6px;padding:7px 9px;border:1px solid #2c3357;border-radius:8px;background:#0d1020;color:#c4cbec;font-size:12px}
+.deck.youtube .wave{opacity:.92}.deck.youtube [data-fx]{opacity:.55}
+.badge{display:inline-block;padding:2px 7px;border:1px solid #2c3357;border-radius:999px;background:#0d1020;color:#c4cbec;font-size:11px}
+@media(max-width:1050px){.cabina{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.jog{width:128px;height:128px}}
+</style></head><body>
+<div id="dropHint">Suelta el audio para agregarlo a Archivos</div>
+<header class="top">
+ <div class="logo">VIRTUAL DJ <span>POCO</span><b>YITO</b></div>
+ <span><span id="led" class="led ok"></span> <span id="bridgeTxt" class="small">Sin puente · YouTube oficial + archivos locales</span></span>
+ <button id="openYtMusic">Abrir YT Music</button>
+ <button id="autoBtn">AutoDJ: OFF</button>
+ <button id="mixNow">Mezclar ahora</button>
+ <button id="recBtn">● REC</button><span id="recTime" class="small"></span>
+ <button id="fsBtn">Pantalla completa</button>
+ <span class="small">Sesión <span id="clock">00:00</span></span>
+</header>
+<div class="wrap">
+ <section class="cabina" id="cabina"></section>
+
+ <section class="panel mt">
+  <h3 style="margin:2px 0">Sampler <span class="small">(clic = sonar · Shift+clic = cargar tu archivo en ese pad)</span></h3>
+  <div class="row"><label class="small">Volumen sampler <input id="samplerVol" type="range" min="0" max="100" value="80"></label>
+  <label class="small">Master <input id="masterVol" type="range" min="0" max="100" value="85"></label>
+  <span id="clip" class="small">Clip: —</span></div>
+  <canvas id="vuMaster" class="vu" width="900" height="28"></canvas>
+  <div class="sampler mt" id="sampler"></div>
+ </section>
+
+ <section class="panel mt">
+  <div class="tabs">
+   <button data-tab="yt" class="tab on">YouTube / YT Music sin puente</button>
+   <button data-tab="files" class="tab">Archivos locales</button>
+   <button data-tab="queue" class="tab">Cola e historial</button>
+   <button data-tab="help" class="tab">Ayuda y atajos</button>
+  </div>
+  <div id="tab-yt">
+   <div class="row">
+    <input id="q" placeholder="Buscar canción o artista… (Enter)" style="flex:1;min-width:220px">
+    <select id="source"><option value="music">YT Music</option><option value="youtube">YouTube</option></select>
+    <button id="searchBtn">Buscar</button>
+   </div>
+   <div class="row">
+    <input id="ytUrl" placeholder="Pega URL de music.youtube.com o youtube.com (video o playlist)" style="flex:1;min-width:220px">
+    <button id="resolveBtn">Cargar URL</button>
+   </div>
+   <div id="ytStatus" class="status small"></div>
+   <div id="results" class="results"></div>
+   <details id="bridgeHelp"><summary>Cómo funciona sin puente y qué límites pone YouTube</summary>
+    <p class="small">No necesitas Python, yt-dlp ni encender nada en tu PC. La reproducción de YouTube va con el reproductor oficial incrustado en cada deck. Puedes buscar, pegar enlaces de YouTube/YouTube Music, cargar playlists, usar hot cues, loops, beat jump, crossfader, volumen por canal, AutoDJ y cola.</p>
+    <p class="small">YouTube no entrega el audio a la página, así que en temas de YouTube no se pueden aplicar EQ, filtro, FX, waveform real, scratch fino ni grabación de ese audio. Esas funciones sí van completas con archivos locales y demos. Algunos videos pueden bloquear la reproducción incrustada o mostrar anuncios según YouTube.</p>
+    <p class="small">La búsqueda sin clave usa proveedores públicos de metadatos (Piped/Invidious) solo para encontrar el ID del video; tu búsqueda se envía a ese proveedor y la reproducción sigue siendo oficial de YouTube. Si esos proveedores fallan, pega el enlace o abre YT Music para copiarlo.</p>
+    <div class="row"><label class="small">Clave opcional de YouTube Data API <input id="ytApiKey" type="password" autocomplete="off" placeholder="Opcional, solo si tienes la tuya" style="min-width:260px"></label>
+    <button id="saveApiKey">Guardar clave</button><span class="small">Se guarda solo en este navegador. Restringe tu clave por dominio en Google Cloud.</span></div>
+   </details>
+  </div>
+  <div id="tab-files" hidden>
+   <div class="row">
+    <label>Agregar audios <input id="fileInput" type="file" accept="audio/*,.mp3,.m4a,.webm,.ogg,.wav,.flac" multiple></label>
+    <span class="small">O arrastra archivos a cualquier parte de la app. Todo es local, no se sube nada.</span>
+   </div>
+   <div class="row"><b>Demos integrados</b>
+    <button id="demoHouse">Demo House → Deck A</button>
+    <button id="demoDembow">Demo Dembow → Deck B</button>
+    <span class="small">Loops sintetizados en tu navegador para probar al instante.</span>
+   </div>
+   <div id="fileList" class="list"></div>
+  </div>
+  <div id="tab-queue" hidden>
+   <div class="grid2"><div><h4>Cola AutoDJ</h4><div id="queueList" class="list"></div></div>
+   <div><h4>Historial</h4><div id="historyList" class="list"></div></div></div>
+   <h4>Biblioteca guardada <span class="small">(enlaces de YouTube guardados en este navegador)</span></h4>
+   <div id="savedList" class="list"></div>
+   <div class="row"><label class="small">Crossfade AutoDJ (s) <input id="xfDur" type="number" min="2" max="12" value="6" style="width:70px"></label></div>
+  </div>
+  <div id="tab-help" hidden>
+   <p><kbd>Q</kbd>/<kbd>W</kbd> Play A/B · <kbd>A</kbd>/<kbd>S</kbd> Cue A/B · <kbd>Z</kbd>/<kbd>X</kbd> Sync A/B ·
+   <kbd>1</kbd>–<kbd>4</kbd> hot cues A · <kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>4</kbd> hot cues B ·
+   <kbd>←</kbd>/<kbd>→</kbd> crossfader · <kbd>Espacio</kbd> mezcla ahora</p>
+   <div class="row">
+    <label class="small">Rango tempo <select id="tempoRange"><option>8</option><option selected>16</option><option>50</option></select>%</label>
+    <label class="small">Curva crossfader <select id="xfCurve"><option value="smooth">Suave</option><option value="cut">Corte</option><option value="linear">Lineal</option></select></label>
+    <label class="small">Salida audífonos (PFL) <select id="sinkSel"><option value="">Predeterminada</option></select></label>
+    <button id="sinkBtn">Detectar salidas</button>
+   </div>
+   <p class="small" id="pflNote">Pre-escucha: el botón PFL marca el deck; la salida separada real depende de que tu navegador permita elegir dispositivo (setSinkId) y de tener otra salida de audio. Si no aparece otra salida, no hay pre-escucha separada y no se finge. En YouTube tampoco se puede separar el audio por deck.</p>
+   <p class="small"><b>Sin puente:</b> YouTube usa su reproductor oficial. EQ/filtro/FX/waveform/scratch fino/grabación del audio de YouTube no están disponibles porque YouTube no entrega ese audio a la página; con archivos locales sí van todas las funciones pro.</p>
+  </div>
+ </section>
+</div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const fmt=s=>{if(!isFinite(s)||s==null)return"--:--";s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const settings=JSON.parse(localStorage.getItem("vjdj-pocoyito-sin-puente")||"{}");
+function saveSettings(){localStorage.setItem("vjdj-pocoyito-sin-puente",JSON.stringify({ytApiKey:($("#ytApiKey")||{}).value||"",tempoRange:$("#tempoRange").value,xfCurve:$("#xfCurve").value,xfDur:$("#xfDur").value,master:$("#masterVol").value,sampler:$("#samplerVol").value}))}
+if(settings.ytApiKey)$("#ytApiKey").value=settings.ytApiKey;
+if(settings.tempoRange)$("#tempoRange").value=settings.tempoRange;
+if(settings.xfCurve)$("#xfCurve").value=settings.xfCurve;
+if(settings.xfDur)$("#xfDur").value=settings.xfDur;
+if(settings.master)$("#masterVol").value=settings.master;
+if(settings.sampler)$("#samplerVol").value=settings.sampler;
+
+/* ---------- Estado / decks UI ---------- */
+const CUECOLORS=["#22d3ee","#f472b6","#facc15","#4ade80","#a78bfa","#fb923c","#38bdf8","#f87171"];
+function deckHTML(id){
+ const L=id===0?"A":"B";
+ return `<section class="deck deck${L}" id="deck${id}">
+  <div class="dhead"><div><span class="dname ${L}">DECK ${L}</span> <span class="small" data-r="src">sin tema</span>
+  <div class="title" data-r="title">Busca en YouTube, pega un enlace, carga un archivo o un demo</div>
+  <div class="small" data-r="artist"></div></div>
+  <button data-r="pfl">PFL / CUE audífonos</button></div>
+  <div class="meta"><span data-r="time">0:00 / --:--</span><span>Restan <b data-r="remain">--:--</b></span>
+  <span>BPM <input data-r="bpm" type="number" min="40" max="240" step="0.1" style="width:76px;min-height:32px" placeholder="—"> <span data-r="bpmNote" class="small"></span></span>
+  <span>Tempo <b data-r="tempoVal">0.0%</b></span><span data-r="state" class="small"></span></div>
+  <div class="ytbox" data-r="ytbox"><div id="ytPlayer${id}"></div></div>
+  <div class="modeNote" data-r="modeNote">Modo local/demo: EQ, filtro, FX, waveform, scratch y grabación completos.</div>
+  <canvas class="wave zoom" data-r="zoom" width="900" height="110"></canvas>
+  <canvas class="wave" data-r="overview" width="900" height="80"></canvas>
+  <div class="jogwrap">
+   <div class="jog" data-r="jog" title="Arrastra para scratch / buscar"><i></i><em>${L}</em></div>
+   <div class="transport">
+    <button class="play" data-r="play">▶ PLAY</button>
+    <div class="row" style="margin:0"><button data-r="cue" style="flex:1">CUE</button><button data-r="sync" style="flex:1">SYNC</button><button data-r="tap" style="flex:1">TAP</button></div>
+    <div class="row" style="margin:0"><button data-r="keylock" class="on" style="flex:1">Keylock ON</button><button data-r="tempoReset" style="flex:1">Tempo 0%</button></div>
+    <div class="small">CUE: clic vuelve al punto cue · Shift+clic fija cue aquí</div>
+   </div>
+   <label class="tempo"><span class="small">TEMPO</span><input data-r="tempo" type="range" min="-100" max="100" value="0"><span class="small">±<span class="trange">16</span>%</span></label>
+  </div>
+  <div class="pads" data-r="cues"></div>
+  <div class="row"><span class="small">Hot cues: clic crea/salta · clic derecho borra</span></div>
+  <div class="row"><b>Loop</b><button data-r="loopIn">IN</button><button data-r="loopOut">OUT</button><button data-r="loopOff">Salir</button>
+   ${[1,2,4,8,16].map(n=>`<button data-loop="${n}">${n}</button>`).join("")}<span class="small">beats</span></div>
+  <div class="row"><b>Beat jump</b>${[-8,-4,-1,1,4,8].map(n=>`<button data-jump="${n}">${n>0?"+"+n:n}</button>`).join("")}</div>
+  <div class="row fxrow"><b>FX</b><button data-fx="echo">Echo</button><button data-fx="reverb">Reverb</button><button data-fx="flanger">Flanger</button>
+   <span data-r="fxWet"></span><span class="small">wet/dry</span></div>
+  <canvas class="vu" data-r="vu" width="900" height="28"></canvas>
+ </section>`;
+}
+$("#cabina").innerHTML=deckHTML(0)+`<section class="mixer"><h3 style="margin:2px 0 8px;text-align:center">MEZCLADORA</h3>
+ <div class="knobs" id="mixKnobs"></div>
+ <div class="faders"><label><span class="A"><b>Canal A</b></span><br><input id="chA" type="range" min="0" max="100" value="85"></label>
+ <label><span class="B"><b>Canal B</b></span><br><input id="chB" type="range" min="0" max="100" value="85"></label></div>
+ <div style="text-align:center" class="mt"><b>Crossfader</b><br><span class="A">A</span>
+ <input id="xfader" class="xf" type="range" min="-100" max="100" value="0" style="width:78%"> <span class="B">B</span></div>
+ <div class="row" style="justify-content:center"><button id="xfA">← A</button><button id="xfC">Centro</button><button id="xfB">B →</button></div>
+ <p class="small">EQ con kill al mínimo (-26 dB) y filtro para audio local. En YouTube, canal/crossfader/master/trim controlan el volumen oficial; EQ/filtro/FX no pueden tocar ese audio.</p>
+</section>`+deckHTML(1);
+
+/* knobs */
+function makeKnob(parent,label,min,max,val,fmtFn,onChange){
+ const row=document.createElement("div");row.className="krow";
+ row.innerHTML=`<span class="klabel">${label}</span>`;
+ const k=document.createElement("div");k.className="knob";k.innerHTML="<i></i>";k.title=label+" (arrastra vertical · doble clic = centro)";
+ const v=document.createElement("span");v.className="small";v.style.width="48px";v.style.fontSize="11px";
+ row.append(k,v);parent.append(row);
+ let cur=val;
+ function draw(){let ang;if(min<0&&max>0)ang=cur<0?cur/Math.abs(min)*135:cur/max*135;else ang=-135+(cur-min)/(max-min)*270;k.querySelector("i").style.transform=`rotate(${ang}deg)`;v.textContent=fmtFn(cur)}
+ function set(nv,fire=true){cur=clamp(nv,min,max);draw();if(fire)onChange(cur)}
+ k.addEventListener("pointerdown",e=>{ensureAudio();k.setPointerCapture(e.pointerId);const y0=e.clientY,v0=cur;
+  const mv=ev=>set(v0+(y0-ev.clientY)/120*(max-min));
+  const up=()=>{k.removeEventListener("pointermove",mv);k.removeEventListener("pointerup",up)};
+  k.addEventListener("pointermove",mv);k.addEventListener("pointerup",up)});
+ k.addEventListener("dblclick",()=>set((min+max)/2===0?0:val));
+ draw();return{get:()=>cur,set};
+}
+
+/* ---------- Motor de audio ---------- */
+let AC=null,master,analyserM,recDest,samplerGain,recorder=null,recChunks=[],recStart=0;
+const decks=[];
+for(let i=0;i<2;i++){
+ const el=document.querySelector("#deck"+i),q=r=>el.querySelector(`[data-r="${r}"]`);
+ const audio=new Audio();audio.preload="auto";audio.crossOrigin="anonymous";
+ decks.push({id:i,el,q,audio,title:"",artist:"",source:"",bpm:0,bpmEst:false,cue:0,cues:Array(8).fill(null),
+  loop:{on:false,in:0,out:0},peaks:null,duration:0,angle:0,fx:{echo:false,reverb:false,flanger:false},wet:.35,
+  trim:0,eq:{low:0,mid:0,high:0},filter:0,taps:[],track:null,loading:false,mode:"local",yt:null,ytReady:false,
+  ytState:-1,ytDuration:0,ytTime:0,ytRate:1,ytVideoId:"",ytPlaylistId:"",pendingYt:null,pendingPlay:false,xfGain:.707,lastYtPoll:0,lastJogSeek:0});
+}
+
+/* ---------- Abstracción de deck: local WebAudio + YouTube oficial ---------- */
+function isYT(d){return d.mode==="youtube"}
+function deckHasTrack(d){return isYT(d)?!!(d.ytVideoId||d.ytPlaylistId||d.pendingYt):!!d.audio.src}
+function deckDuration(d){return isYT(d)?(d.ytDuration||d.duration||0):(d.audio.duration||d.duration||0)}
+function deckTime(d){
+ if(isYT(d)){
+  const now=performance.now();
+  if(d.yt&&d.ytReady&&now-d.lastYtPoll>220){d.lastYtPoll=now;
+   try{d.ytTime=d.yt.getCurrentTime()||0;const dur=d.yt.getDuration();if(dur>0){d.ytDuration=dur;d.duration=dur}}catch(e){}}
+  return d.ytTime||0;
+ }
+ return d.audio.currentTime||0;
+}
+function deckPaused(d){return isYT(d)?d.ytState!==1:d.audio.paused}
+function deckEnded(d){return isYT(d)?d.ytState===0:d.audio.ended}
+function setPlayUI(d,playing){d.q("play").textContent=playing?"❚❚ PAUSA":"▶ PLAY";d.q("play").classList.toggle("on",!!playing)}
+function deckPlay(d){
+ ensureAudio();
+ if(isYT(d)){
+  if(d.yt&&d.ytReady){try{d.yt.playVideo()}catch(e){setState(d,"YouTube no dejó reproducir: "+e.message,true)}}
+  else d.pendingPlay=true;
+  return Promise.resolve();
+ }
+ return d.audio.play();
+}
+function deckPause(d){
+ if(isYT(d)){d.pendingPlay=false;if(d.yt&&d.ytReady){try{d.yt.pauseVideo()}catch(e){}}}
+ else d.audio.pause();
+}
+function deckSeek(d,t){
+ const dur=deckDuration(d);t=clamp(+t||0,0,dur||1e9);
+ if(isYT(d)){d.ytTime=t;if(d.yt&&d.ytReady){try{d.yt.seekTo(t,true)}catch(e){}}}
+ else d.audio.currentTime=t;
+}
+function deckRate(d){return isYT(d)?(d.ytRate||1):d.audio.playbackRate}
+function updateModeUI(d){
+ const yt=isYT(d);
+ d.el.classList.toggle("youtube",yt);
+ d.q("ytbox").classList.toggle("on",yt);
+ d.q("modeNote").textContent=yt
+  ?"YouTube oficial sin puente: play/cue/hot cues/loops/beat jump/volumen/crossfader/AutoDJ sí. EQ, filtro, FX, waveform real, scratch fino y grabación de este audio no, porque YouTube no entrega el audio a la página."
+  :"Modo local/demo: EQ, filtro, FX, waveform, scratch y grabación completos.";
+ d.q("keylock").disabled=yt;
+ d.q("keylock").title=yt?"YouTube controla su propio pitch":"";
+}
+let ytApiPromise=null;
+function loadYouTubeApi(){
+ if(window.YT&&window.YT.Player)return Promise.resolve(window.YT);
+ if(ytApiPromise)return ytApiPromise;
+ ytApiPromise=new Promise((resolve,reject)=>{
+  const old=window.onYouTubeIframeAPIReady;
+  const timer=setTimeout(()=>reject(new Error("YouTube tardó demasiado en cargar su reproductor")),15000);
+  window.onYouTubeIframeAPIReady=()=>{clearTimeout(timer);if(old)try{old()}catch(e){}resolve(window.YT)};
+  const tag=document.createElement("script");tag.src="https://www.youtube.com/iframe_api";tag.async=true;
+  tag.onerror=()=>{clearTimeout(timer);reject(new Error("No se pudo cargar el reproductor oficial de YouTube"))};
+  document.head.append(tag);
+ });
+ return ytApiPromise;
+}
+async function ensureYouTubePlayer(d){
+ await loadYouTubeApi();
+ if(d.yt)return d.yt;
+ return new Promise((resolve,reject)=>{
+  let settled=false;
+  d.yt=new YT.Player("ytPlayer"+d.id,{
+   width:"100%",height:"100%",
+   playerVars:{playsinline:1,rel:0,modestbranding:1,origin:location.origin},
+   events:{
+    onReady:()=>{
+     d.ytReady=true;applyYouTubeVolume(d);updateTempo(d);
+     if(d.pendingYt){const pending=d.pendingYt;d.pendingYt=null;loadYouTube(d,pending.track,pending.autoplay).catch(()=>{})}
+     else if(d.pendingPlay){d.pendingPlay=false;deckPlay(d)}
+     if(!settled){settled=true;resolve(d.yt)}
+    },
+    onStateChange:e=>{
+     d.ytState=e.data;
+     try{
+      const dur=d.yt.getDuration();if(dur>0){d.ytDuration=dur;d.duration=dur}
+      d.ytTime=d.yt.getCurrentTime()||d.ytTime;
+      const data=d.yt.getVideoData&&d.yt.getVideoData();
+      if(data&&data.title&&(!d.title||d.title==="Video de YouTube")){d.title=data.title;d.q("title").textContent=data.title}
+      if(data&&data.author&&!d.artist){d.artist=data.author;d.q("artist").textContent=data.author}
+     }catch(err){}
+     setPlayUI(d,e.data===1);
+     if(e.data===1){pushHistory(d);setState(d,"Reproduciendo desde YouTube oficial")}
+     if(e.data===0&&autoDJ)autoAdvance(d);
+    },
+    onPlaybackRateChange:e=>{d.ytRate=e.data||d.ytRate;updateTempo(d)},
+    onError:e=>{
+     const msgs={2:"enlace o ID no válido",5:"error del reproductor HTML5 de YouTube",100:"video no encontrado o privado",101:"el dueño no permite reproducirlo incrustado",150:"el dueño no permite reproducirlo incrustado"};
+     setState(d,"YouTube: "+(msgs[e.data]||("error "+e.data))+". Prueba otro resultado o pega otro enlace.",true);
+     setPlayUI(d,false);
+    }
+   }
+  });
+  setTimeout(()=>{if(!settled&&!d.ytReady){settled=true;reject(new Error("El reproductor de YouTube no terminó de cargar"))}},15000);
+ });
+}
+function applyYouTubeVolume(d){
+ if(!isYT(d)||!d.yt||!d.ytReady)return;
+ const masterF=$("#masterVol").value/100;
+ const chanF=(d.id?$("#chB"):$("#chA")).value/100;
+ const xfF=Math.min(1,(d.xfGain||0)*Math.SQRT2);
+ const trimF=Math.pow(10,d.trim/20);
+ const vol=clamp(masterF*chanF*xfF*trimF,0,1);
+ try{d.yt.setVolume(Math.round(vol*100));if(vol<=0.001)d.yt.mute();else d.yt.unMute()}catch(e){}
+}
+function applyYouTubeVolumes(){decks.forEach(applyYouTubeVolume)}
+function impulse(dur=2.2,decay=2.5){const rate=AC.sampleRate,len=rate*dur,buf=AC.createBuffer(2,len,rate);
+ for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,decay)}return buf}
+function ensureAudio(){
+ if(AC){if(AC.state==="suspended")AC.resume();return AC}
+ AC=new (window.AudioContext||window.webkitAudioContext)();
+ master=AC.createGain();analyserM=AC.createAnalyser();analyserM.fftSize=2048;
+ recDest=AC.createMediaStreamDestination();samplerGain=AC.createGain();
+ master.connect(analyserM);analyserM.connect(AC.destination);master.connect(recDest);samplerGain.connect(master);
+ applyMaster();
+ decks.forEach(d=>{
+  d.src=AC.createMediaElementSource(d.audio);
+  d.trimN=AC.createGain();
+  d.low=AC.createBiquadFilter();d.low.type="lowshelf";d.low.frequency.value=100;
+  d.mid=AC.createBiquadFilter();d.mid.type="peaking";d.mid.frequency.value=1000;d.mid.Q.value=.8;
+  d.high=AC.createBiquadFilter();d.high.type="highshelf";d.high.frequency.value=8000;
+  d.filt=AC.createBiquadFilter();d.filt.type="lowpass";d.filt.frequency.value=20000;
+  d.dry=AC.createGain();d.chan=AC.createGain();d.xgain=AC.createGain();d.analyser=AC.createAnalyser();d.analyser.fftSize=1024;
+  d.src.connect(d.trimN);d.trimN.connect(d.low);d.low.connect(d.mid);d.mid.connect(d.high);d.high.connect(d.filt);
+  d.filt.connect(d.dry);d.dry.connect(d.chan);d.chan.connect(d.xgain);d.xgain.connect(master);d.xgain.connect(d.analyser);
+  // Echo
+  d.echoIn=AC.createGain();d.echo=AC.createDelay(2);d.echoFb=AC.createGain();d.echoFb.gain.value=.38;d.echoWet=AC.createGain();d.echoWet.gain.value=0;
+  d.filt.connect(d.echoIn);d.echoIn.connect(d.echo);d.echo.connect(d.echoFb);d.echoFb.connect(d.echo);d.echo.connect(d.echoWet);d.echoWet.connect(d.chan);
+  // Reverb
+  d.verb=AC.createConvolver();d.verb.buffer=impulse();d.verbWet=AC.createGain();d.verbWet.gain.value=0;
+  d.filt.connect(d.verb);d.verb.connect(d.verbWet);d.verbWet.connect(d.chan);
+  // Flanger
+  d.fl=AC.createDelay(.05);d.fl.delayTime.value=.004;d.flFb=AC.createGain();d.flFb.gain.value=.45;d.flWet=AC.createGain();d.flWet.gain.value=0;
+  d.lfo=AC.createOscillator();d.lfo.frequency.value=.25;d.lfoG=AC.createGain();d.lfoG.gain.value=.0025;
+  d.lfo.connect(d.lfoG);d.lfoG.connect(d.fl.delayTime);d.lfo.start();
+  d.filt.connect(d.fl);d.fl.connect(d.flFb);d.flFb.connect(d.fl);d.fl.connect(d.flWet);d.flWet.connect(d.chan);
+  applyDeck(d);
+ });
+ applyXfader();return AC;
+}
+function applyMaster(){applyYouTubeVolumes();if(!AC)return;master.gain.value=Math.pow($("#masterVol").value/100,1.5)*1.1;samplerGain.gain.value=$("#samplerVol").value/100}
+function applyDeck(d){
+ applyYouTubeVolume(d);
+ if(!AC)return;
+ d.trimN.gain.value=Math.pow(10,d.trim/20);
+ d.low.gain.value=d.eq.low;d.mid.gain.value=d.eq.mid;d.high.gain.value=d.eq.high;
+ if(Math.abs(d.filter)<.04){d.filt.type="lowpass";d.filt.frequency.value=20000}
+ else if(d.filter<0){d.filt.type="lowpass";d.filt.frequency.value=20000*Math.pow(80/20000,-d.filter)}
+ else{d.filt.type="highpass";d.filt.frequency.value=20*Math.pow(8000/20,d.filter)}
+ d.chan.gain.value=Math.pow((d.id?$("#chB"):$("#chA")).value/100,1.4);
+ const w=d.wet;
+ d.echoWet.gain.value=d.fx.echo?w*.9:0;
+ d.verbWet.gain.value=d.fx.reverb?w*.8:0;
+ d.flWet.gain.value=d.fx.flanger?w*.7:0;
+ d.dry.gain.value=1-w*.35*((d.fx.echo||d.fx.reverb||d.fx.flanger)?1:0);
+ const bpm=d.bpm||124;d.echo.delayTime.value=(60/bpm)*.75;
+}
+function applyXfader(){
+ const x=$("#xfader").value/100,curve=$("#xfCurve").value;let a,b;
+ if(curve==="linear"){a=(1-x)/2*1.4;b=(1+x)/2*1.4}
+ else if(curve==="cut"){a=x<.85?1:Math.max(0,(1-x)/.15);b=x>-.85?1:Math.max(0,(1+x)/.15)}
+ else{a=Math.cos((x+1)*Math.PI/4);b=Math.cos((1-x)*Math.PI/4)}
+ decks[0].xfGain=a;decks[1].xfGain=b;
+ if(AC){decks[0].xgain.gain.value=a;decks[1].xgain.gain.value=b}
+ applyYouTubeVolumes();
+}
+$("#xfader").addEventListener("input",()=>{ensureAudio();applyXfader()});
+$("#chA").addEventListener("input",()=>decks[0]&&applyDeck(decks[0]));
+$("#chB").addEventListener("input",()=>decks[1]&&applyDeck(decks[1]));
+$("#masterVol").addEventListener("input",()=>{applyMaster();saveSettings()});
+$("#saveApiKey").onclick=()=>{saveSettings();$("#ytStatus").textContent=$("#ytApiKey").value?"Clave guardada en este navegador. La búsqueda usará YouTube Data API.":"Clave borrada. La búsqueda usará proveedores públicos.";$("#ytStatus").className="status oktext"};
+$("#openYtMusic").onclick=()=>{const q=$("#q").value.trim();window.open("https://music.youtube.com/search?q="+encodeURIComponent(q||"música"),"_blank","noopener")};
+$("#samplerVol").addEventListener("input",()=>{applyMaster();saveSettings()});
+$("#xfCurve").addEventListener("change",()=>{applyXfader();saveSettings()});
+$("#xfDur").addEventListener("change",saveSettings);
+$("#tempoRange").addEventListener("change",e=>{$$(".trange").forEach(s=>s.textContent=e.target.value);decks.forEach(updateTempo);saveSettings()});
+$("#xfA").onclick=()=>animateXf(-100);$("#xfB").onclick=()=>animateXf(100);$("#xfC").onclick=()=>animateXf(0);
+let xfAnim=null;
+function animateXf(target,secs=.6){ensureAudio();cancelAnimationFrame(xfAnim);const from=+$("#xfader").value,t0=performance.now();
+ const step=t=>{const p=clamp((t-t0)/(secs*1000),0,1);$("#xfader").value=from+(target-from)*(p*p*(3-2*p));applyXfader();if(p<1)xfAnim=requestAnimationFrame(step)};
+ xfAnim=requestAnimationFrame(step)}
+
+/* mixer knobs */
+const knobCols=[];
+[0,1].forEach(i=>{
+ const col=document.createElement("div");col.className="kcol";
+ col.innerHTML=`<h4 class="${i?"B":"A"}">Deck ${i?"B":"A"}</h4>`;$("#mixKnobs").append(col);knobCols.push(col);
+ const d=decks[i],db=v=>v.toFixed(0)+"dB";
+ makeKnob(col,"TRIM",-12,12,0,db,v=>{d.trim=v;applyDeck(d)});
+ makeKnob(col,"HI",-26,6,0,db,v=>{d.eq.high=v;applyDeck(d)});
+ makeKnob(col,"MID",-26,6,0,db,v=>{d.eq.mid=v;applyDeck(d)});
+ makeKnob(col,"LOW",-26,6,0,db,v=>{d.eq.low=v;applyDeck(d)});
+ makeKnob(col,"FILTRO",-1,1,0,v=>Math.abs(v)<.04?"abierto":(v<0?"LP ":"HP ")+Math.round(Math.abs(v)*100),v=>{d.filter=v;applyDeck(d)});
+});
+
+/* ---------- Deck controles ---------- */
+function tempoPct(d){return d.q("tempo").value/100*$("#tempoRange").value}
+function effBpm(d){return d.bpm?d.bpm*(1+tempoPct(d)/100):0}
+function updateTempo(d){
+ const p=tempoPct(d),desired=clamp(1+p/100,.25,2);
+ let actual=desired;
+ if(isYT(d)){
+  let rates=[.25,.5,.75,1,1.25,1.5,1.75,2];
+  try{if(d.yt&&d.ytReady&&d.yt.getAvailablePlaybackRates){const r=d.yt.getAvailablePlaybackRates();if(r&&r.length)rates=r}}catch(e){}
+  actual=rates.reduce((best,r)=>Math.abs(r-desired)<Math.abs(best-desired)?r:best,rates[0]);
+  d.ytRate=actual;
+  if(d.yt&&d.ytReady){try{d.yt.setPlaybackRate(actual)}catch(e){}}
+ }else d.audio.playbackRate=desired;
+ const actualPct=(actual-1)*100;
+ d.q("tempoVal").textContent=(p>=0?"+":"")+p.toFixed(1)+"%"+(isYT(d)&&Math.abs(actualPct-p)>.05?" · YouTube "+(actualPct>=0?"+":"")+actualPct.toFixed(0)+"%":"")+(d.bpm?" · "+effBpm(d).toFixed(1)+" BPM":"");
+}
+decks.forEach(d=>{
+ const q=d.q;
+ // hot cue pads
+ const pads=q("cues");
+ for(let i=0;i<8;i++){const b=document.createElement("button");b.className="pad";b.textContent="CUE "+(i+1);
+  b.onclick=()=>{ensureAudio();if(!deckHasTrack(d)){setState(d,"Carga un tema primero",true);return}
+   if(d.cues[i]==null){d.cues[i]=deckTime(d);b.style.background=CUECOLORS[i];b.style.color="#111";b.textContent="▶ "+fmt(d.cues[i])}
+   else{deckSeek(d,d.cues[i]);if(deckPaused(d))deckPlay(d)}};
+  b.oncontextmenu=e=>{e.preventDefault();d.cues[i]=null;b.style.background="";b.style.color="";b.textContent="CUE "+(i+1)};
+  pads.append(b)}
+ q("play").onclick=()=>{ensureAudio();if(!deckHasTrack(d)){setState(d,"Carga un tema primero",true);return}
+  deckPaused(d)?deckPlay(d):deckPause(d)};
+ d.audio.addEventListener("play",()=>{if(!isYT(d)){setPlayUI(d,true);pushHistory(d)}});
+ d.audio.addEventListener("pause",()=>{if(!isYT(d))setPlayUI(d,false)});
+ d.audio.addEventListener("loadedmetadata",()=>{d.duration=d.audio.duration});
+ d.audio.addEventListener("ended",()=>{if(autoDJ)autoAdvance(d)});
+ q("cue").onclick=e=>{ensureAudio();if(!deckHasTrack(d)){setState(d,"Carga un tema primero",true);return}
+  if(e.shiftKey){d.cue=deckTime(d);setState(d,"Cue fijado en "+fmt(d.cue));return}
+  deckSeek(d,d.cue);deckPlay(d)};
+ q("sync").onclick=()=>{const o=decks[1-d.id];if(!d.bpm||!o.bpm){setState(d,"SYNC necesita BPM en ambos decks",true);return}
+  const need=(effBpm(o)/d.bpm-1)*100,range=+$("#tempoRange").value;
+  q("tempo").value=clamp(need/range*100,-100,100);updateTempo(d);
+  setState(d,"Sync → "+effBpm(d).toFixed(1)+" BPM"+(Math.abs(need)>range?" (tope del rango)":""))};
+ q("tap").onclick=()=>{const now=performance.now();d.taps=d.taps.filter(t=>now-t<2500);d.taps.push(now);
+  if(d.taps.length>2){const iv=(d.taps[d.taps.length-1]-d.taps[0])/(d.taps.length-1);setBpm(d,60000/iv,false)}};
+ q("bpm").addEventListener("change",e=>{const v=parseFloat(e.target.value);if(v>0)setBpm(d,v,false)});
+ q("tempo").addEventListener("input",()=>updateTempo(d));
+ q("tempoReset").onclick=()=>{q("tempo").value=0;updateTempo(d)};
+ q("keylock").onclick=e=>{if(isYT(d)){setState(d,"En YouTube el pitch lo controla YouTube; keylock no se puede cambiar desde la página",true);return}
+  const on=!d.audio.preservesPitch;d.audio.preservesPitch=on;
+  e.target.textContent="Keylock "+(on?"ON":"OFF");e.target.classList.toggle("on",on)};
+ d.audio.preservesPitch=true;
+ q("pfl").onclick=async e=>{ensureAudio();e.target.classList.toggle("on");
+  if(isYT(d)){setState(d,"PFL marcado, pero YouTube no permite separar este audio a audífonos desde la página",true);return}
+  if(AC.setSinkId&&$("#sinkSel").value){try{await AC.setSinkId($("#sinkSel").value);setState(d,"Salida elegida aplicada a toda la mesa (el navegador no separa PFL por deck en un solo contexto)")}catch(err){setState(d,"No se pudo cambiar salida: "+err.message,true)}}
+  else setState(d,"PFL marcado. Para salida separada elige un dispositivo en Ayuda (si tu navegador lo permite).",true)};
+ // loops / jumps / fx
+ q("loopIn").onclick=()=>{d.loop.in=deckTime(d);setState(d,"Loop IN "+fmt(d.loop.in))};
+ q("loopOut").onclick=()=>{d.loop.out=deckTime(d);if(d.loop.out>d.loop.in){d.loop.on=true;setState(d,"Loop "+fmt(d.loop.in)+" → "+fmt(d.loop.out))}};
+ q("loopOff").onclick=()=>{d.loop.on=false;setState(d,"Loop fuera")};
+ d.el.querySelectorAll("[data-loop]").forEach(b=>b.onclick=()=>{if(!d.bpm){setState(d,"Auto-loop necesita BPM",true);return}
+  const beats=+b.dataset.loop;d.loop.in=deckTime(d);d.loop.out=d.loop.in+beats*60/effBpm(d);d.loop.on=true;setState(d,"Loop "+beats+" beats")});
+ d.el.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{if(!d.bpm){setState(d,"Beat jump necesita BPM",true);return}
+  deckSeek(d,deckTime(d)+(+b.dataset.jump)*60/effBpm(d))});
+ d.el.querySelectorAll("[data-fx]").forEach(b=>b.onclick=()=>{ensureAudio();if(isYT(d)){setState(d,"FX no aplica a YouTube: YouTube no entrega el audio a la página. Con archivo local sí.",true);return}
+  const f=b.dataset.fx;d.fx[f]=!d.fx[f];b.classList.toggle("on",d.fx[f]);applyDeck(d)});
+ makeKnob(q("fxWet"),"WET",0,1,.35,v=>Math.round(v*100)+"%",v=>{d.wet=v;applyDeck(d)});
+ // waveform seek
+ q("overview").addEventListener("pointerdown",e=>{const dur=deckDuration(d);if(!dur)return;const r=e.target.getBoundingClientRect();
+  deckSeek(d,(e.clientX-r.left)/r.width*dur)});
+ q("zoom").addEventListener("pointerdown",e=>{const dur=deckDuration(d);if(!dur)return;const r=e.target.getBoundingClientRect();
+  deckSeek(d,deckTime(d)+((e.clientX-r.left)/r.width-.5)*30)});
+ // jog scratch
+ const jog=q("jog");let dragging=false,lastA=0,wasPlaying=false;
+ const ang=e=>{const r=jog.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))};
+ jog.addEventListener("pointerdown",e=>{ensureAudio();dragging=true;lastA=ang(e);wasPlaying=!deckPaused(d);jog.setPointerCapture(e.pointerId)});
+ jog.addEventListener("pointermove",e=>{if(!dragging)return;const a=ang(e);let da=a-lastA;
+  if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;lastA=a;
+  d.angle+=da*180/Math.PI;
+  const target=deckTime(d)+da/(2*Math.PI)*1.8;
+  if(isYT(d)){d.ytTime=clamp(target,0,deckDuration(d)||1e9);
+   const now=performance.now();if(now-d.lastJogSeek>140){d.lastJogSeek=now;deckSeek(d,d.ytTime)}}
+  else deckSeek(d,target)});
+ jog.addEventListener("pointerup",()=>{dragging=false;if(isYT(d))deckSeek(d,d.ytTime);if(wasPlaying&&deckPaused(d))deckPlay(d)});
+ updateTempo(d);updateModeUI(d);
+});
+function setState(d,msg,err){d.q("state").textContent=msg;d.q("state").className=err?"small err":"small oktxt"}
+function setBpm(d,v,est){d.bpm=v;d.bpmEst=est;d.q("bpm").value=v.toFixed(1);
+ d.q("bpmNote").textContent=est?"(estimado)":"";updateTempo(d);applyDeck(d)}
+
+/* ---------- Carga de temas / waveform / BPM ---------- */
+const queue=JSON.parse(localStorage.getItem("vjdj-cola-youtube")||"[]");
+const history=JSON.parse(localStorage.getItem("vjdj-historial-youtube")||"[]");
+let savedTracks=JSON.parse(localStorage.getItem("vjdj-biblioteca-youtube")||"[]");
+const files=[];
+function serializableTrack(t){return t&&(t.youtubeId||t.id||t.playlistId)?{youtubeId:t.youtubeId||t.id||"",playlistId:t.playlistId||"",title:t.title||"Video de YouTube",artist:t.artist||"",source:t.source||"YouTube",duration:t.duration||0,thumbnail:t.thumbnail||"",url:t.url||""}:null}
+function persistLibrary(){
+ try{
+  localStorage.setItem("vjdj-cola-youtube",JSON.stringify(queue.map(serializableTrack).filter(Boolean).slice(0,100)));
+  localStorage.setItem("vjdj-historial-youtube",JSON.stringify(history.map(h=>({key:h.key,title:h.title,artist:h.artist,source:h.source,track:serializableTrack(h.track)})).filter(h=>h.track).slice(0,50)));
+  localStorage.setItem("vjdj-biblioteca-youtube",JSON.stringify(savedTracks.map(serializableTrack).filter(Boolean).slice(0,200)));
+ }catch(e){}
+}
+async function decodeAndAnalyze(d,buf){
+ try{ensureAudio();setState(d,"Decodificando waveform/BPM…");
+  const ab=await AC.decodeAudioData(buf.slice(0));
+  const ch=ab.getChannelData(0),N=1200,peaks=new Float32Array(N),step=Math.floor(ch.length/N)||1;
+  for(let i=0;i<N;i++){let m=0;for(let j=0;j<step;j+=16){const v=Math.abs(ch[i*step+j]||0);if(v>m)m=v}peaks[i]=m}
+  d.peaks=peaks;
+  const bpm=detectBpm(ab);if(bpm)setBpm(d,bpm,true);
+  setState(d,"Listo"+(bpm?" · BPM estimado "+bpm.toFixed(1):" · sin BPM, usa TAP"));
+ }catch(e){d.peaks=null;setState(d,"No se pudo decodificar para waveform (la reproducción sigue). Usa TAP para BPM.",true)}
+}
+function detectBpm(ab){
+ try{const ch=ab.getChannelData(0),sr=ab.sampleRate,hop=512,frames=Math.floor(ch.length/hop);
+  const env=new Float32Array(frames);let prev=0;
+  for(let i=0;i<frames;i++){let s=0;for(let j=0;j<hop;j+=8){const v=ch[i*hop+j]||0;s+=v*v}
+   const e=Math.sqrt(s);env[i]=Math.max(0,e-prev);prev=e*.92+ e*.08}
+  const fps=sr/hop;let best=0,bestScore=-1;
+  for(let bpm=70;bpm<=180;bpm+=.5){const lag=Math.round(fps*60/bpm);let score=0;
+   for(let i=0;i+lag<frames;i+=2)score+=env[i]*env[i+lag];
+   score*=1+ .15*Math.exp(-Math.pow((bpm-124)/40,2));
+   if(score>bestScore){bestScore=score;best=bpm}}
+  return best||0}catch(e){return 0}
+}
+async function loadBlob(d,blob,track){
+ ensureAudio();
+ d.mode="local";d.ytVideoId="";d.ytPlaylistId="";d.pendingYt=null;d.pendingPlay=false;d.ytState=-1;d.ytTime=0;d.ytDuration=0;
+ if(d.yt&&d.ytReady){try{d.yt.pauseVideo()}catch(e){}}
+ updateModeUI(d);setPlayUI(d,false);
+ if(d.objUrl)URL.revokeObjectURL(d.objUrl);
+ d.objUrl=URL.createObjectURL(blob);d.track=track;
+ d.title=track.title;d.artist=track.artist||"";d.source=track.source||"";
+ d.q("title").textContent=track.title;d.q("artist").textContent=track.artist||"";
+ d.q("src").textContent=track.source||"";d.cue=0;d.cues=Array(8).fill(null);d.loop.on=false;d.peaks=null;d.bpm=0;d.q("bpm").value="";
+ d.el.querySelectorAll(".pad").forEach((b,i)=>{b.style.background="";b.style.color="";b.textContent="CUE "+(i+1)});
+ d.audio.src=d.objUrl;d.audio.load();updateTempo(d);
+ const buf=await blob.arrayBuffer();decodeAndAnalyze(d,buf);
+}
+async function loadYouTube(d,track,autoplay=false){
+ ensureAudio();
+ d.audio.pause();
+ d.mode="youtube";d.track=track;
+ d.title=track.title||"Video de YouTube";d.artist=track.artist||"";d.source=track.source||"YouTube oficial";
+ d.ytVideoId=track.youtubeId||track.id||"";d.ytPlaylistId=track.playlistId||"";
+ d.ytDuration=track.duration||0;d.duration=d.ytDuration;d.ytTime=0;d.ytState=5;d.pendingPlay=!!autoplay;
+ d.cue=0;d.cues=Array(8).fill(null);d.loop.on=false;d.peaks=null;d.bpm=0;d.q("bpm").value="";d.q("bpmNote").textContent="";
+ d.q("title").textContent=d.title;d.q("artist").textContent=d.artist;d.q("src").textContent=d.source;
+ d.el.querySelectorAll(".pad").forEach((b,i)=>{b.style.background="";b.style.color="";b.textContent="CUE "+(i+1)});
+ updateModeUI(d);setPlayUI(d,false);
+ setState(d,"Cargando reproductor oficial de YouTube…");
+ try{
+  await ensureYouTubePlayer(d);
+  if(d.ytPlaylistId){
+   const opts={listType:"playlist",list:d.ytPlaylistId,index:0,startSeconds:0};
+   if(autoplay)d.yt.loadPlaylist(opts);else d.yt.cuePlaylist(opts);
+  }else if(d.ytVideoId){
+   const opts={videoId:d.ytVideoId,startSeconds:0};
+   if(autoplay)d.yt.loadVideoById(opts);else d.yt.cueVideoById(opts);
+  }else throw new Error("enlace sin video ni playlist");
+  applyYouTubeVolume(d);
+  setTimeout(()=>{applyYouTubeVolume(d);updateTempo(d)},350);
+  setState(d,autoplay?"Reproduciendo desde YouTube oficial":"Listo en YouTube oficial. Pulsa PLAY.");
+ }catch(e){
+  d.pendingYt={track,autoplay};
+  setState(d,"No se pudo cargar YouTube: "+e.message,true);
+  throw e;
+ }
+}
+async function loadTrack(d,track,autoplay=false){
+ ensureAudio();
+ if(track.blob){await loadBlob(d,track.blob,track);if(autoplay)deckPlay(d);return}
+ if(track.file){await loadBlob(d,track.file,track);if(autoplay)deckPlay(d);return}
+ if(track.youtubeId||track.id||track.playlistId){await loadYouTube(d,track,autoplay);return}
+ setState(d,"Tema sin fuente cargable",true);
+}
+function pushHistory(d){if(!d.title)return;const key=d.title+"|"+d.source+"|"+(d.ytVideoId||d.ytPlaylistId||"");
+ if(history[0]&&history[0].key===key)return;history.unshift({key,title:d.title,artist:d.artist,source:d.source,track:d.track});history.splice(50);renderQueue()}
+function renderSaved(){
+ const box=$("#savedList");if(!box)return;
+ box.innerHTML=savedTracks.length?"":"<span class='small'>Sin temas guardados. Usa “★ Guardar” en un resultado de YouTube.</span>";
+ savedTracks.forEach((t,i)=>{const div=document.createElement("div");div.className="track";
+  const img=document.createElement("img");img.alt="";img.src=t.thumbnail||(t.youtubeId?"https://i.ytimg.com/vi/"+t.youtubeId+"/hqdefault.jpg":"");
+  div.innerHTML=`<div class="grow"><div class="t"></div><div class="small"></div></div>`;
+  div.prepend(img);div.querySelector(".t").textContent=t.title;
+  div.querySelector(".small").textContent=(t.artist||"")+" · "+(t.source||"YouTube")+(t.duration?" · "+fmt(t.duration):"");
+  div.append(btn("Deck A",()=>loadTrack(decks[0],t).catch(()=>{})),btn("Deck B",()=>loadTrack(decks[1],t).catch(()=>{})),
+   btn("+ Cola",()=>{queue.push(t);renderQueue()}),btn("Quitar",()=>{savedTracks.splice(i,1);persistLibrary();renderSaved()}));
+  box.append(div)});
+}
+function renderQueue(){
+ persistLibrary();renderSaved();
+ $("#queueList").innerHTML=queue.length?"":"<span class='small'>Cola vacía. Agrega temas con “+ Cola”.</span>";
+ queue.forEach((t,i)=>{const div=document.createElement("div");div.className="track";
+  div.innerHTML=`<div class="grow"><div class="t"></div><div class="small"></div></div>`;
+  div.querySelector(".t").textContent=(i+1)+". "+t.title;div.querySelector(".small").textContent=(t.artist||"")+" · "+(t.source||"");
+  const bA=btn("A",()=>loadTrack(decks[0],t)),bB=btn("B",()=>loadTrack(decks[1],t)),bX=btn("Quitar",()=>{queue.splice(i,1);renderQueue()});
+  div.append(bA,bB,bX);$("#queueList").append(div)});
+ $("#historyList").innerHTML=history.length?"":"<span class='small'>Aún nada reproducido.</span>";
+ history.slice(0,30).forEach(h=>{const div=document.createElement("div");div.className="track";
+  div.innerHTML=`<div class="grow"><div class="t"></div><div class="small"></div></div>`;
+  div.querySelector(".t").textContent=h.title;div.querySelector(".small").textContent=(h.artist||"")+" · "+(h.source||"");
+  if(h.track)div.append(btn("A",()=>loadTrack(decks[0],h.track)),btn("B",()=>loadTrack(decks[1],h.track)));
+  $("#historyList").append(div)});
+}
+function btn(txt,fn){const b=document.createElement("button");b.textContent=txt;b.onclick=fn;return b}
+renderQueue();
+
+/* ---------- YouTube / YT Music sin puente ---------- */
+async function fetchJSON(url,ms=20000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);
+ try{const r=await fetch(url,{signal:c.signal});const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error((j&&(j.error||j.message))||("HTTP "+r.status));return j}
+ finally{clearTimeout(t)}}
+async function fetchText(url,ms=12000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);
+ try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error("HTTP "+r.status);return await r.text()}
+ finally{clearTimeout(t)}}
+function ytThumb(id){return id?"https://i.ytimg.com/vi/"+id+"/hqdefault.jpg":""}
+function cleanTrack(r,sourceLabel){
+ const id=r.youtubeId||r.id||r.videoId||"";
+ return {youtubeId:id,id,playlistId:r.playlistId||"",title:r.title||"Video de YouTube",artist:r.artist||r.author||r.uploaderName||"",
+  source:sourceLabel,duration:+r.duration||+r.lengthSeconds||0,thumbnail:r.thumbnail||ytThumb(id),
+  url:r.url||(id?"https://music.youtube.com/watch?v="+id:"")};
+}
+function renderResults(results,sourceLabel){
+ const box=$("#results");box.innerHTML="";
+ if(!results.length){box.innerHTML="<span class='small'>Sin resultados.</span>";return}
+ results.forEach(r=>{
+  const track=cleanTrack(r,sourceLabel);
+  const div=document.createElement("div");div.className="track";
+  div.innerHTML=`<div class="grow"><div class="t"></div><div class="small"></div>
+   <div class="row" style="margin-top:4px"></div></div>`;
+  const img=document.createElement("img");img.alt="";img.loading="lazy";
+  try{const u=new URL(track.thumbnail||"");if(u.protocol==="http:"||u.protocol==="https:")img.src=u.href}catch(e){}
+  div.prepend(img);
+  div.querySelector(".t").textContent=track.title;
+  div.querySelector(".small").textContent=(track.artist||"")+(track.duration?" · "+fmt(track.duration):"")+(track.playlistId&&!track.youtubeId?" · playlist":"");
+  const row=div.querySelector(".row");
+  row.append(btn("Deck A",()=>loadTrack(decks[0],track).catch(()=>{})),
+             btn("Deck B",()=>loadTrack(decks[1],track).catch(()=>{})),
+             btn("+ Cola",()=>{queue.push(track);renderQueue();$("#ytStatus").textContent="Agregado a la cola: "+track.title}),
+             btn("★ Guardar",()=>{
+              const key=track.youtubeId||track.playlistId;
+              if(savedTracks.some(t=>(t.youtubeId||t.playlistId)===key)){$("#ytStatus").textContent="Ya estaba en tu biblioteca: "+track.title;return}
+              savedTracks.unshift(track);persistLibrary();renderSaved();
+              $("#ytStatus").textContent="Guardado en tu biblioteca: "+track.title;
+             }));
+  box.append(div)});
+}
+function parseIsoDuration(v){
+ const m=/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(v||"");
+ return m?(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0):0;
+}
+async function searchOfficial(q,src){
+ const key=($("#ytApiKey").value||"").trim();if(!key)throw new Error("sin clave oficial");
+ const query=src==="music"?q+" official audio":q;
+ const url="https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=12&regionCode=MX&relevanceLanguage=es&q="+encodeURIComponent(query)+"&key="+encodeURIComponent(key);
+ const j=await fetchJSON(url,15000);
+ let results=(j.items||[]).filter(x=>x.id&&x.id.videoId).map(x=>({
+  id:x.id.videoId,title:x.snippet.title,artist:x.snippet.channelTitle,
+  thumbnail:(x.snippet.thumbnails&&(x.snippet.thumbnails.medium||x.snippet.thumbnails.default)||{}).url||ytThumb(x.id.videoId)
+ }));
+ if(results.length){
+  try{
+   const ids=results.map(r=>r.id).join(",");
+   const dj=await fetchJSON("https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id="+encodeURIComponent(ids)+"&key="+encodeURIComponent(key),15000);
+   const durations={};(dj.items||[]).forEach(x=>durations[x.id]=parseIsoDuration(x.contentDetails&&x.contentDetails.duration));
+   results.forEach(r=>r.duration=durations[r.id]||0);
+  }catch(e){}
+ }
+ if(!results.length)throw new Error("YouTube Data API no devolvió videos");
+ return {provider:"YouTube Data API oficial",results};
+}
+async function invidiousBases(){
+ const fallback=["https://yt.chocolatemoo53.com"];
+ try{
+  const list=await fetchJSON("https://api.invidious.io/instances.json?sort_by=type,users",10000);
+  const bases=list.filter(x=>x&&x[1]&&x[1].type==="https"&&x[1].api&&x[1].cors&&x[1].uri)
+   .map(x=>x[1].uri.replace(/\/+$/,""));
+  return [...new Set([...bases,...fallback])].slice(0,5);
+ }catch(e){return fallback}
+}
+async function pipedBases(){
+ const fallback=["https://pipedapi.kavin.rocks","https://pipedapi.leptons.xyz","https://pipedapi.ducks.party",
+  "https://api.piped.private.coffee","https://pipedapi.reallyaweso.me","https://pipedapi.adminforge.de",
+  "https://api.piped.yt","https://pipedapi-libre.kavin.rocks"];
+ try{
+  const text=await fetchText("https://raw.githubusercontent.com/TeamPiped/documentation/master/content/docs/public-instances/index.md",10000);
+  const found=[...text.matchAll(/https:\/\/[^\s|)]+/g)].map(m=>m[0].replace(/\/registered\/badge.*$/,"").replace(/\/+$/,""))
+   .filter(u=>/pipedapi|api\.piped|piped-api/.test(u));
+  return [...new Set([...found,...fallback])].slice(0,10);
+ }catch(e){return fallback}
+}
+async function raceBases(bases,fn){
+ const cached=JSON.parse(localStorage.getItem("vjdj-search-provider")||"null");
+ const ordered=cached&&bases.includes(cached.base)?[cached.base,...bases.filter(b=>b!==cached.base)]:bases;
+ const attempts=ordered.slice(0,6).map(async base=>{
+  const results=await fn(base);
+  if(!results||!results.length)throw new Error("sin resultados en "+base);
+  return {base,results};
+ });
+ const winner=await Promise.any(attempts);
+ try{localStorage.setItem("vjdj-search-provider",JSON.stringify({base:winner.base}))}catch(e){}
+ return winner;
+}
+async function searchInvidious(q,src){
+ const bases=await invidiousBases();
+ const query=src==="music"?q+" audio":q;
+ const winner=await raceBases(bases,async base=>{
+  const j=await fetchJSON(base+"/api/v1/search?q="+encodeURIComponent(query)+"&type=video&region=MX&sort_by=relevance",8000);
+  if(!Array.isArray(j))throw new Error("respuesta rara");
+  return j.filter(x=>x.type==="video"&&x.videoId).slice(0,12).map(x=>({
+   id:x.videoId,title:x.title,artist:x.author,duration:x.lengthSeconds||0,
+   thumbnail:(x.videoThumbnails&&x.videoThumbnails[0]&&x.videoThumbnails[0].url)||ytThumb(x.videoId)
+  }));
+ });
+ return {provider:"Invidious · "+new URL(winner.base).hostname,results:winner.results};
+}
+async function searchPiped(q,src){
+ const bases=await pipedBases();
+ const filters=src==="music"?["music_songs","music_videos","videos"]:["videos"];
+ const winner=await raceBases(bases,async base=>{
+  let lastError=null;
+  for(const filter of filters){
+   try{
+    const j=await fetchJSON(base+"/search?q="+encodeURIComponent(q)+"&filter="+filter,8000);
+    const items=(j.items||[]).filter(x=>x.url&&x.url.includes("watch?v="));
+    if(items.length)return items.slice(0,12).map(x=>{
+     const id=new URLSearchParams(x.url.split("?")[1]||"").get("v")||"";
+     return {id,title:x.title,artist:x.uploaderName||"",duration:x.duration||0,thumbnail:x.thumbnail||ytThumb(id)};
+    }).filter(x=>x.id);
+   }catch(e){lastError=e}
+  }
+  throw lastError||new Error("sin resultados");
+ });
+ return {provider:"Piped · "+new URL(winner.base).hostname,results:winner.results};
+}
+async function doSearch(){
+ const q=$("#q").value.trim();if(!q)return;
+ const src=$("#source").value;
+ const label=src==="music"?"YT Music · YouTube oficial":"YouTube oficial";
+ $("#ytStatus").className="status small";
+ $("#ytStatus").textContent="Buscando sin puente…";
+ $("#results").innerHTML="";
+ const attempts=[];
+ if(($("#ytApiKey").value||"").trim())attempts.push(()=>searchOfficial(q,src));
+ if(src==="music")attempts.push(()=>searchPiped(q,src),()=>searchInvidious(q,src));
+ else attempts.push(()=>searchInvidious(q,src),()=>searchPiped(q,src));
+ let lastError=null;
+ for(const attempt of attempts){
+  try{
+   const found=await attempt();
+   renderResults(found.results,label);
+   $("#led").className="led ok";
+   $("#bridgeTxt").textContent="Sin puente · búsqueda vía "+found.provider;
+   $("#ytStatus").textContent=found.results.length+" resultados · búsqueda vía "+found.provider+" · reproducción oficial de YouTube";
+   $("#ytStatus").className="status oktext";
+   return;
+  }catch(e){lastError=e}
+ }
+ $("#led").className="led wait";
+ $("#ytStatus").textContent="La búsqueda pública no respondió ("+(lastError?lastError.message:"sin detalle")+"). No necesitas puente: pega un enlace de YouTube/YT Music o abre YT Music y copia el enlace.";
+ $("#ytStatus").className="status err";
+ $("#bridgeHelp").open=true;
+}
+$("#searchBtn").onclick=doSearch;
+$("#q").addEventListener("keydown",e=>{if(e.key==="Enter")doSearch()});
+function parseYouTubeUrl(input){
+ const raw=(input||"").trim();
+ if(/^[A-Za-z0-9_-]{11}$/.test(raw))return {videoId:raw,playlistId:""};
+ let u;try{u=new URL(raw)}catch(e){return null}
+ const host=u.hostname.replace(/^www\./,"").replace(/^m\./,"");
+ if(!/(^|\.)youtube\.com$/.test(host)&&host!=="youtu.be"&&host!=="music.youtube.com")return null;
+ let videoId=u.searchParams.get("v")||"";
+ const playlistId=u.searchParams.get("list")||"";
+ const parts=u.pathname.split("/").filter(Boolean);
+ if(host==="youtu.be"&&parts[0])videoId=parts[0];
+ if(["shorts","live","embed","v"].includes(parts[0])&&parts[1])videoId=parts[1];
+ if(videoId&&!/^[A-Za-z0-9_-]{11}$/.test(videoId))videoId="";
+ return {videoId,playlistId};
+}
+async function resolvePlaylistItems(playlistId){
+ const attempts=[
+  async()=>{const bases=await pipedBases();const winner=await raceBases(bases,async base=>{
+   const j=await fetchJSON(base+"/playlists/"+encodeURIComponent(playlistId),9000);
+   return (j.relatedStreams||[]).filter(x=>x.url&&x.url.includes("watch?v=")).slice(0,50).map(x=>{
+    const id=new URLSearchParams(x.url.split("?")[1]||"").get("v")||"";
+    return {id,title:x.title,artist:x.uploaderName||"",duration:x.duration||0,thumbnail:x.thumbnail||ytThumb(id)};
+   }).filter(x=>x.id);
+  });return winner.results},
+  async()=>{const bases=await invidiousBases();const winner=await raceBases(bases,async base=>{
+   const j=await fetchJSON(base+"/api/v1/playlists/"+encodeURIComponent(playlistId),9000);
+   return (j.videos||[]).filter(x=>x.videoId).slice(0,50).map(x=>({
+    id:x.videoId,title:x.title,artist:x.author||"",duration:x.lengthSeconds||0,thumbnail:ytThumb(x.videoId)
+   }));
+  });return winner.results}
+ ];
+ for(const attempt of attempts){try{const r=await attempt();if(r.length)return r}catch(e){}}
+ return [];
+}
+$("#resolveBtn").onclick=async()=>{
+ const raw=$("#ytUrl").value.trim();if(!raw)return;
+ const parsed=parseYouTubeUrl(raw);
+ $("#ytStatus").className="status small";
+ if(!parsed||(!parsed.videoId&&!parsed.playlistId)){
+  $("#ytStatus").textContent="Ese enlace no parece de YouTube/YT Music. Pega un enlace watch, youtu.be, shorts, live o playlist.";
+  $("#ytStatus").className="status err";return;
+ }
+ $("#ytStatus").textContent="Cargando enlace sin puente…";
+ const results=[];
+ if(parsed.videoId){
+  let title="Video de YouTube",artist="";
+  try{
+   const canonical="https://www.youtube.com/watch?v="+parsed.videoId;
+   const j=await fetchJSON("https://www.youtube.com/oembed?url="+encodeURIComponent(canonical)+"&format=json",10000);
+   title=j.title||title;artist=j.author_name||"";
+  }catch(e){}
+  results.push({id:parsed.videoId,title,artist,thumbnail:ytThumb(parsed.videoId),
+   url:"https://music.youtube.com/watch?v="+parsed.videoId+(parsed.playlistId?"&list="+encodeURIComponent(parsed.playlistId):"")});
+ }
+ if(parsed.playlistId){
+  const items=await resolvePlaylistItems(parsed.playlistId);
+  if(items.length)results.push(...items);
+  else results.push({id:"",playlistId:parsed.playlistId,title:"Playlist de YouTube / YT Music",artist:"Se reproduce dentro del deck",thumbnail:parsed.videoId?ytThumb(parsed.videoId):""});
+ }
+ renderResults(results,"YouTube oficial");
+ $("#ytStatus").textContent=results.length+" tema(s) listos. Carga Deck A/B o agrégalos a la cola.";
+ $("#ytStatus").className="status oktext";
+};
+$("#ytUrl").addEventListener("keydown",e=>{if(e.key==="Enter")$("#resolveBtn").click()});
+
+/* ---------- Archivos locales ---------- */
+function addFiles(list){
+ [...list].forEach(f=>{if(!/audio|\.(mp3|m4a|webm|ogg|wav|flac)$/i.test(f.type+" "+f.name))return;
+  files.push({title:f.name.replace(/\.[^.]+$/,""),artist:"Archivo local",source:"Archivo",file:f})});
+ renderFiles();
+}
+function renderFiles(){
+ const box=$("#fileList");box.innerHTML=files.length?"":"<span class='small'>Sin archivos todavía.</span>";
+ files.forEach((t,i)=>{const div=document.createElement("div");div.className="track";
+  div.innerHTML=`<div class="grow"><div class="t"></div><div class="small">Archivo local</div></div>`;
+  div.querySelector(".t").textContent=t.title;
+  div.append(btn("Deck A",()=>loadTrack(decks[0],t)),btn("Deck B",()=>loadTrack(decks[1],t)),
+   btn("+ Cola",()=>{queue.push(t);renderQueue()}),btn("Quitar",()=>{files.splice(i,1);renderFiles()}));
+  box.append(div)});
+}
+renderFiles();
+$("#fileInput").addEventListener("change",e=>addFiles(e.target.files));
+["dragenter","dragover"].forEach(ev=>addEventListener(ev,e=>{e.preventDefault();$("#dropHint").style.display="grid"}));
+["dragleave","drop"].forEach(ev=>addEventListener(ev,e=>{e.preventDefault();$("#dropHint").style.display="none"}));
+addEventListener("drop",e=>{if(e.dataTransfer.files.length){addFiles(e.dataTransfer.files);
+ $$(".tab").forEach(b=>b.classList.toggle("on",b.dataset.tab==="files"));
+ ["yt","files","queue","help"].forEach(t=>$("#tab-"+t).hidden=t!=="files")}});
+
+/* tabs */
+$$(".tab").forEach(b=>b.onclick=()=>{$$(".tab").forEach(x=>x.classList.toggle("on",x===b));
+ ["yt","files","queue","help"].forEach(t=>$("#tab-"+t).hidden=t!==b.dataset.tab)});
+
+/* ---------- Demos sintetizados ---------- */
+function wavBlob(buffer){
+ const nCh=buffer.numberOfChannels,len=buffer.length*nCh*2+44,ab=new ArrayBuffer(len),v=new DataView(ab);
+ const ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+ ws(0,"RIFF");v.setUint32(4,len-8,true);ws(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);
+ v.setUint16(22,nCh,true);v.setUint32(24,buffer.sampleRate,true);v.setUint32(28,buffer.sampleRate*nCh*2,true);
+ v.setUint16(32,nCh*2,true);v.setUint16(34,16,true);ws(36,"data");v.setUint32(40,len-44,true);
+ const chans=[];for(let c=0;c<nCh;c++)chans.push(buffer.getChannelData(c));
+ let o=44;for(let i=0;i<buffer.length;i++)for(let c=0;c<nCh;c++){v.setInt16(o,clamp(chans[c][i],-1,1)*32767,true);o+=2}
+ return new Blob([ab],{type:"audio/wav"});
+}
+async function renderDemo(kind){
+ const bpm=kind==="house"?124:96,bars=8,beat=60/bpm,dur=bars*4*beat;
+ const ctx=new OfflineAudioContext(2,22050*dur,22050);
+ const masterD=ctx.createGain();masterD.gain.value=.8;masterD.connect(ctx.destination);
+ const kick=t=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(150,t);
+  o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(1,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);
+  o.connect(g);g.connect(masterD);o.start(t);o.stop(t+.3)};
+ const hat=(t,open)=>{const src=ctx.createBufferSource(),buf=ctx.createBuffer(1,2205,22050),d=buf.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;src.buffer=buf;
+  const f=ctx.createBiquadFilter();f.type="highpass";f.frequency.value=7000;
+  const g=ctx.createGain();g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+(open?.25:.05));
+  src.connect(f);f.connect(g);g.connect(masterD);src.start(t)};
+ const clap=t=>{for(let k=0;k<3;k++)hat(t+k*.012,false)};
+ const bass=(t,freq)=>{const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
+  o.type="sawtooth";o.frequency.value=freq;f.type="lowpass";f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(200,t+.2);
+  g.gain.setValueAtTime(.32,t);g.gain.exponentialRampToValueAtTime(.001,t+beat*.9);
+  o.connect(f);f.connect(g);g.connect(masterD);o.start(t);o.stop(t+beat)};
+ const notes=kind==="house"?[55,55,65.4,49]:[55,55,82.4,73.4];
+ for(let bar=0;bar<bars;bar++)for(let b=0;b<4;b++){const t=(bar*4+b)*beat;
+  if(kind==="house"){kick(t);hat(t+beat/2,true);if(b%2===1)clap(t);bass(t+beat/2,notes[bar%4]*2)}
+  else{ // dembow: kick 0, .75? patrón 3+3+2
+   if(b===0||b===2)kick(t); if(b===1||b===3)clap(t);
+   kick(t+beat*.75);hat(t,false);hat(t+beat/2,false);bass(t,notes[bar%4]*2)}
+ }
+ const rendered=await ctx.startRendering();
+ return {blob:wavBlob(rendered),bpm};
+}
+$("#demoHouse").onclick=async e=>{e.target.disabled=true;e.target.textContent="Generando demo…";
+ const d=await renderDemo("house");await loadBlob(decks[0],d.blob,{title:"Demo House 124 BPM (sintetizado)",artist:"Pocoyito",source:"Demo"});
+ setBpm(decks[0],124,false);e.target.disabled=false;e.target.textContent="Demo House → Deck A"};
+$("#demoDembow").onclick=async e=>{e.target.disabled=true;e.target.textContent="Generando demo…";
+ const d=await renderDemo("dembow");await loadBlob(decks[1],d.blob,{title:"Demo Dembow 96 BPM (sintetizado)",artist:"Pocoyito",source:"Demo"});
+ setBpm(decks[1],96,false);e.target.disabled=false;e.target.textContent="Demo Dembow → Deck B"};
+
+/* ---------- Sampler ---------- */
+const SAMPLES=["Kick","Snare","Clap","Hi-hat","Air horn","Sirena","Riser","Impacto"];
+const customSamples={};
+SAMPLES.forEach((name,i)=>{
+ const b=document.createElement("button");b.textContent=name;
+ b.onclick=async e=>{
+  ensureAudio();
+  if(e.shiftKey){const inp=document.createElement("input");inp.type="file";inp.accept="audio/*";
+   inp.onchange=async()=>{if(inp.files[0]){customSamples[i]=await AC.decodeAudioData(await inp.files[0].arrayBuffer());
+    b.textContent=inp.files[0].name.slice(0,18)}};inp.click();return}
+  if(customSamples[i]){const s=AC.createBufferSource();s.buffer=customSamples[i];s.connect(samplerGain);s.start();return}
+  playSynth(i)};
+ $("#sampler").append(b);
+});
+function noiseBuf(){const buf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return buf}
+function playSynth(i){
+ const t=AC.currentTime,out=samplerGain;
+ const osc=(type,f0,f1,dur,g0=.6)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;
+  o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  g.gain.setValueAtTime(g0,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.05)};
+ const noise=(dur,fType,freq,g0=.5)=>{const s=AC.createBufferSource();s.buffer=noiseBuf();
+  const f=AC.createBiquadFilter();f.type=fType;f.frequency.value=freq;
+  const g=AC.createGain();g.gain.setValueAtTime(g0,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  s.connect(f);f.connect(g);g.connect(out);s.start(t);s.stop(t+dur+.05)};
+ if(i===0)osc("sine",160,42,.35,.95);
+ else if(i===1){noise(.16,"bandpass",1800,.7);osc("triangle",190,120,.1,.4)}
+ else if(i===2){[0,.015,.03].forEach(o=>setTimeout(()=>noise(.12,"bandpass",1200,.6),o*1000))}
+ else if(i===3)noise(.06,"highpass",7500,.4);
+ else if(i===4){[370,466,554].forEach(f=>osc("sawtooth",f,f,.9,.22))}
+ else if(i===5){const o=AC.createOscillator(),g=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain();
+  o.type="triangle";o.frequency.value=900;l.frequency.value=1.6;lg.gain.value=350;l.connect(lg);lg.connect(o.frequency);
+  g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+1.6);
+  o.connect(g);g.connect(out);o.start(t);l.start(t);o.stop(t+1.65);l.stop(t+1.65)}
+ else if(i===6){noise(1.4,"bandpass",400,.01);const s=AC.createBufferSource();s.buffer=noiseBuf();
+  const f=AC.createBiquadFilter();f.type="bandpass";f.Q.value=6;f.frequency.setValueAtTime(300,t);
+  f.frequency.exponentialRampToValueAtTime(6000,t+1.3);const g=AC.createGain();
+  g.gain.setValueAtTime(.02,t);g.gain.exponentialRampToValueAtTime(.6,t+1.3);g.gain.exponentialRampToValueAtTime(.001,t+1.45);
+  s.connect(f);f.connect(g);g.connect(out);s.start(t);s.stop(t+1.5)}
+ else{osc("sine",90,28,.8,.95);noise(.5,"lowpass",500,.7)}
+}
+
+/* ---------- Grabación / AutoDJ / extras ---------- */
+$("#recBtn").onclick=()=>{
+ ensureAudio();
+ if(recorder&&recorder.state==="recording"){recorder.stop();return}
+ recChunks=[];recorder=new MediaRecorder(recDest.stream);
+ recorder.ondataavailable=e=>recChunks.push(e.data);
+ recorder.onstop=()=>{const blob=new Blob(recChunks,{type:recorder.mimeType||"audio/webm"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="mezcla-pocoyito-"+new Date().toISOString().slice(0,19).replace(/[:T]/g,"-")+".webm";a.click();
+  $("#recBtn").textContent="● REC";$("#recBtn").classList.remove("on");$("#recTime").textContent="Mezcla descargada"};
+ recorder.start();recStart=Date.now();$("#recBtn").textContent="■ Detener y descargar";$("#recBtn").classList.add("on");
+ if(decks.some(d=>isYT(d)&&!deckPaused(d)))$("#recTime").textContent="REC captura local/sampler; YouTube no se graba";
+};
+let autoDJ=false,autoBusy=false;
+$("#autoBtn").onclick=async()=>{
+ ensureAudio();autoDJ=!autoDJ;
+ $("#autoBtn").textContent="AutoDJ: "+(autoDJ?"ON":"OFF");$("#autoBtn").classList.toggle("on",autoDJ);
+ if(autoDJ){ // arranca: si nada suena, carga cola en A
+  const playing=decks.find(d=>!deckPaused(d));
+  if(!playing){
+   if(!deckHasTrack(decks[0])&&queue.length)await loadTrack(decks[0],queue.shift()).catch(()=>{});
+   renderQueue();
+   if(deckHasTrack(decks[0])){animateXf(-100,1);deckPlay(decks[0])}
+  }
+ }
+};
+async function autoAdvance(finished){
+ if(!autoDJ||autoBusy)return;autoBusy=true;
+ const other=decks[1-finished.id];
+ try{
+  if(queue.length&&(!deckHasTrack(other)||deckEnded(other)))await loadTrack(other,queue.shift());
+  renderQueue();
+  if(deckHasTrack(other)){deckSeek(other,0);await deckPlay(other);animateXf(other.id?100:-100,+$("#xfDur").value||6)}
+ }catch(e){}
+ autoBusy=false;
+}
+$("#mixNow").onclick=async()=>{
+ ensureAudio();
+ const cur=decks.find(d=>!deckPaused(d)),other=cur?decks[1-cur.id]:(deckHasTrack(decks[0])?decks[1]:decks[0]);
+ if(!deckHasTrack(other)&&queue.length){await loadTrack(other,queue.shift()).catch(()=>{});renderQueue()}
+ if(!deckHasTrack(other)){alertDeck(other,"Mezclar ahora: carga un tema en el otro deck o en la cola");return}
+ deckPlay(other);animateXf(other.id?100:-100,+$("#xfDur").value||6);
+};
+function alertDeck(d,msg){setState(d,msg,true)}
+$("#fsBtn").onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})};
+$("#sinkBtn").onclick=async()=>{
+ ensureAudio();
+ try{await navigator.mediaDevices.getUserMedia({audio:true}).then(s=>s.getTracks().forEach(t=>t.stop())).catch(()=>{});
+  const devs=await navigator.mediaDevices.enumerateDevices();
+  const outs=devs.filter(d=>d.kind==="audiooutput");
+  const sel=$("#sinkSel");sel.innerHTML='<option value="">Predeterminada</option>';
+  outs.forEach(d=>{const o=document.createElement("option");o.value=d.deviceId;o.textContent=d.label||("Salida "+d.deviceId.slice(0,8));sel.append(o)});
+  $("#pflNote").textContent=outs.length>1?("Salidas detectadas: "+outs.length+". Elige una y pulsa PFL en un deck; nota: el navegador aplica la salida a todo el contexto, no separa decks de verdad.")
+   :"Solo se detectó una salida de audio: no hay pre-escucha separada en este equipo/navegador.";
+ }catch(e){$("#pflNote").textContent="No se pudieron listar salidas: "+e.message}
+};
+
+/* teclado */
+addEventListener("keydown",e=>{
+ if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+ const k=e.key.toLowerCase();
+ if(k==="q")decks[0].q("play").click();
+ else if(k==="w")decks[1].q("play").click();
+ else if(k==="a")decks[0].q("cue").click();
+ else if(k==="s")decks[1].q("cue").click();
+ else if(k==="z")decks[0].q("sync").click();
+ else if(k==="x")decks[1].q("sync").click();
+ else if(k===" "){e.preventDefault();$("#mixNow").click()}
+ else if(k==="arrowleft"){ensureAudio();$("#xfader").value=clamp(+$("#xfader").value-8,-100,100);applyXfader()}
+ else if(k==="arrowright"){ensureAudio();$("#xfader").value=clamp(+$("#xfader").value+8,-100,100);applyXfader()}
+ else if(/^[1-4]$/.test(k)){const d=decks[e.shiftKey?1:0];d.el.querySelectorAll(".pad")[+k-1].click()}
+});
+
+/* ---------- Render loop: tiempos, jog, waveform, VU, loops, AutoDJ ---------- */
+const t0=Date.now();
+function drawWave(d){
+ const ov=d.q("overview"),zm=d.q("zoom");
+ const draw=(cv,zoom)=>{
+  const ctx=cv.getContext("2d"),W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
+  ctx.fillStyle="#05060d";ctx.fillRect(0,0,W,H);
+  const col=d.id?"#ec4899":"#22d3ee",dur=deckDuration(d),ct=deckTime(d);
+  if(d.peaks&&dur){
+   ctx.fillStyle=col;
+   const N=d.peaks.length;
+   for(let x=0;x<W;x++){
+    let idx;
+    if(zoom){const t=ct+(x/W-.5)*30;if(t<0||t>dur)continue;idx=Math.floor(t/dur*N)}
+    else idx=Math.floor(x/W*N);
+    const p=d.peaks[clamp(idx,0,N-1)]||0,h=Math.max(2,p*H*.92);
+    ctx.globalAlpha=zoom?0.95:(x/W*dur<ct?0.45:0.95);
+    ctx.fillRect(x,(H-h)/2,1,h);
+   }
+   ctx.globalAlpha=1;
+   // loop region
+   if(d.loop.on){ctx.fillStyle="rgba(250,204,21,.25)";
+    if(zoom){const x1=((d.loop.in-ct)/30+.5)*W,x2=((d.loop.out-ct)/30+.5)*W;ctx.fillRect(x1,0,x2-x1,H)}
+    else ctx.fillRect(d.loop.in/dur*W,0,(d.loop.out-d.loop.in)/dur*W,H)}
+   // hot cues
+   d.cues.forEach((c,i)=>{if(c==null)return;ctx.fillStyle=CUECOLORS[i];
+    const x=zoom?((c-ct)/30+.5)*W:c/dur*W;if(x>=0&&x<W)ctx.fillRect(x,0,3,H)});
+  }else{
+   ctx.fillStyle="#1c2242";ctx.fillRect(0,H/2-4,W,8);
+   if(dur){ctx.fillStyle=col;ctx.fillRect(0,H/2-4,W*clamp(ct/dur,0,1),8)}
+   ctx.fillStyle="#9aa3c7";ctx.font="20px system-ui";
+   ctx.fillText(deckHasTrack(d)?(isYT(d)?"YouTube oficial — barra de progreso, clic para buscar":"Sin waveform decodificada — barra de progreso"):"Sin tema cargado",14,26);
+  }
+  // playhead
+  ctx.fillStyle="#fff";
+  if(zoom)ctx.fillRect(W/2-1,0,2,H);
+  else if(dur)ctx.fillRect(ct/dur*W-1,0,2,H);
+ };
+ draw(ov,false);draw(zm,true);
+}
+function drawVU(cv,analyser){
+ const ctx=cv.getContext("2d"),W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
+ ctx.fillStyle="#05060d";ctx.fillRect(0,0,W,H);
+ if(!analyser)return 0;
+ const data=new Uint8Array(analyser.fftSize);analyser.getByteTimeDomainData(data);
+ let peak=0;for(let i=0;i<data.length;i+=4){const v=Math.abs(data[i]-128)/128;if(v>peak)peak=v}
+ const w=clamp(peak,0,1)*W;
+ const grad=ctx.createLinearGradient(0,0,W,0);grad.addColorStop(0,"#22c55e");grad.addColorStop(.75,"#facc15");grad.addColorStop(1,"#ef4444");
+ ctx.fillStyle=grad;ctx.fillRect(0,2,w,H-4);return peak;
+}
+let autoCheck=0;
+function loop(){
+ requestAnimationFrame(loop);
+ const s=Math.floor((Date.now()-t0)/1000);
+ $("#clock").textContent=fmt(s);
+ if(recorder&&recorder.state==="recording")$("#recTime").textContent="Grabando "+fmt((Date.now()-recStart)/1000);
+ decks.forEach(d=>{
+  const dur=deckDuration(d),ct=deckTime(d);
+  d.q("time").textContent=fmt(ct)+" / "+fmt(dur);
+  d.q("remain").textContent=dur?"-"+fmt(dur-ct):"--:--";
+  if(!deckPaused(d)){d.angle=(d.angle+deckRate(d)*2.2)%360}
+  d.q("jog").style.transform=`rotate(${d.angle}deg)`;
+  if(d.loop.on&&ct>=d.loop.out)deckSeek(d,d.loop.in);
+  drawWave(d);drawVU(d.q("vu"),d.analyser);
+ });
+ const peak=drawVU($("#vuMaster"),analyserM);
+ $("#clip").textContent="Clip: "+(peak>.97?"¡CLIP! baja el master":"ok");
+ $("#clip").className=peak>.97?"small err":"small oktext";
+ // AutoDJ: crossfade anticipado
+ if(autoDJ&&!autoBusy&&Date.now()-autoCheck>1000){
+  autoCheck=Date.now();
+  const cur=decks.find(d=>!deckPaused(d)&&deckDuration(d));
+  if(cur&&queue.length){
+   const remain=deckDuration(cur)-deckTime(cur),xf=+$("#xfDur").value||6;
+   const other=decks[1-cur.id];
+   if(remain<xf+8&&!deckHasTrack(other)){loadTrack(other,queue.shift()).then(renderQueue).catch(()=>{})}
+   else if(remain<=xf&&deckHasTrack(other)&&deckPaused(other)){
+    autoBusy=true;deckSeek(other,0);deckPlay(other);
+    animateXf(other.id?100:-100,xf);
+    setTimeout(()=>{if(autoDJ)deckPause(cur);autoBusy=false},xf*1000+300);
+   }
+  }
+ }
+}
+loop();
+applyXfader();renderQueue();
+$("#ytStatus").textContent="Listo sin puente: busca una canción, pega un enlace de YouTube/YT Music o carga archivos locales para funciones pro completas.";
+$("#ytStatus").className="status oktext";
+loadYouTubeApi().then(()=>{$("#led").className="led ok"}).catch(e=>{
+ $("#led").className="led wait";
+ $("#ytStatus").textContent="El reproductor oficial de YouTube no cargó todavía ("+e.message+"). Archivos locales y demos sí funcionan.";
+ $("#ytStatus").className="status err";
+});
+</script></body></html>

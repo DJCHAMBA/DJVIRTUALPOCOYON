@@ -340,7 +340,7 @@ function deckHTML(id){
   <div class="row jumpRow"><b>Beat jump</b>${[-8,-4,-1,1,4,8].map(n=>`<button data-jump="${n}">${n>0?"+"+n:n}</button>`).join("")}</div>
   <div class="row fxrow"><b>FX</b><button data-fx="echo">Echo</button><button data-fx="reverb">Reverb</button><button data-fx="flanger">Flanger</button><button data-fx="noise">Noise</button><button data-fx="dist">Distorsión</button><button data-fx="phaser">Phaser</button><button data-fx="gate">Beatgrid</button>
    <span data-r="fxWet"></span><span class="small">wet/dry</span></div>
-  <div class="ytMiniWrap"><span class="small">Mini reproductor YouTube</span><div class="ytbox" data-r="ytbox"><div id="ytPlayer${id}"></div></div></div>
+  <div class="ytMiniWrap"><span class="small">Mini reproductor YouTube</span> <button data-r="altBtn">Buscar versión que sí suene</button><div class="ytbox" data-r="ytbox"><div id="ytPlayer${id}"></div></div></div>
   <canvas class="vu" data-r="vu" width="900" height="28"></canvas>
  </section>`;
 }
@@ -415,6 +415,15 @@ function deckPlay(d){
  if(isYT(d)){
   if(d.yt&&d.ytReady){try{d.yt.playVideo()}catch(e){setState(d,"YouTube no dejó reproducir: "+e.message,true)}}
   else d.pendingPlay=true;
+  clearTimeout(d.ytWatchdog);
+  const watchId=d.ytVideoId;
+  d.ytWatchdog=setTimeout(()=>{
+   if(isYT(d)&&d.ytVideoId===watchId&&d.ytState!==1&&d.ytState!==3&&d.track&&!d.altBusy){
+    rememberBlockedYt(watchId);
+    setState(d,"Esa versión no arrancó en el reproductor. Buscando otra que sí suene…",true);
+    findAlternativeAndLoad(d,d.track,true).catch(()=>{});
+   }
+  },4500);
   return Promise.resolve();
  }
  return d.audio.play();
@@ -438,6 +447,13 @@ function updateModeUI(d){
   :"Modo local/demo: EQ, filtro, FX, waveform, scratch y grabación completos.";
  d.q("keylock").disabled=false;
  d.q("keylock").title=yt?"Master Tempo: YouTube conserva el tono al cambiar velocidad":"Master Tempo: cambia velocidad sin cambiar el tono";
+}
+
+const blockedYtIds=new Set(JSON.parse(localStorage.getItem("vjdj-yt-bloqueados")||"[]"));
+blockedYtIds.add("A2VpR8HahKc"); // Daft Punk One More Time Official Audio: bloqueado incrustado, verificado en la PC de juanito
+function rememberBlockedYt(id){
+ if(!id)return;blockedYtIds.add(id);
+ try{localStorage.setItem("vjdj-yt-bloqueados",JSON.stringify([...blockedYtIds].slice(-300)))}catch(e){}
 }
 let ytApiPromise=null;
 function loadYouTubeApi(){
@@ -486,8 +502,9 @@ async function ensureYouTubePlayer(d){
     onError:e=>{
      const msgs={2:"enlace o ID no válido",5:"error del reproductor HTML5 de YouTube",100:"video no encontrado o privado",101:"el dueño no permite reproducirlo incrustado",150:"el dueño no permite reproducirlo incrustado"};
      setPlayUI(d,false);
+     rememberBlockedYt(d.ytVideoId);
      if(d.ytTrial){const t=d.ytTrial;d.ytTrial=null;t.resolve(false);return}
-     if([100,101,150].includes(e.data)&&d.track&&!d.altBusy){
+     if([2,5,100,101,150].includes(e.data)&&d.track&&!d.altBusy){
       setState(d,"Esa versión está bloqueada por YouTube. Buscando otra versión que sí suene…",true);
       findAlternativeAndLoad(d,d.track,true).catch(()=>{});
       return;
@@ -766,6 +783,11 @@ decks.forEach(d=>{
  q("clone").onclick=()=>{const o=decks[1-d.id];if(!d.track){setState(d,"Carga un tema primero",true);return}
   loadTrack(o,d.track,!deckPaused(d)).then(()=>deckSeek(o,deckTime(d))).catch(()=>{});
   setState(d,"Clonado al Deck "+(o.id?"B":"A"))};
+ q("altBtn").onclick=()=>{
+  if(!isYT(d)||!d.track){setState(d,"Carga primero una canción de YouTube",true);return}
+  rememberBlockedYt(d.ytVideoId);
+  findAlternativeAndLoad(d,d.track,true).catch(()=>{});
+ };
  q("brake").onclick=()=>{
   if(isYT(d)){deckPause(d);setState(d,"Brake en YouTube = pausa (YouTube no deja frenar el audio)",true);return}
   ensureAudio();const base=d.audio.playbackRate;let step=0;
@@ -962,9 +984,16 @@ async function findAlternativeAndLoad(d,track,autoplay=true){
   const found=[];
   const batches=await Promise.all(queries.map(q=>searchAnyYouTube(q)));
   batches.flat().forEach(r=>{const c=cleanTrack(r,"YouTube oficial · alternativa");
-   if(c.youtubeId&&!tried.has(c.youtubeId))found.push(c)});
+   if(c.youtubeId&&!tried.has(c.youtubeId)&&!blockedYtIds.has(c.youtubeId))found.push(c)});
   const unique=[...new Map(found.map(c=>[c.youtubeId,c])).values()]
    .sort((a,b)=>candidateScore(track,b)-candidateScore(track,a)).slice(0,6);
+  if(!unique.length){
+   const retry=await searchAnyYouTube(core);
+   retry.forEach(r=>{const c=cleanTrack(r,"YouTube oficial · alternativa");
+    if(c.youtubeId&&!tried.has(c.youtubeId)&&!blockedYtIds.has(c.youtubeId))found.push(c)});
+   unique.push(...[...new Map(found.map(c=>[c.youtubeId,c])).values()]
+    .sort((a,b)=>candidateScore(track,b)-candidateScore(track,a)).slice(0,6));
+  }
   if(!unique.length)throw new Error("sin alternativas");
   for(const cand of unique){
    tried.add(cand.youtubeId);
@@ -990,6 +1019,15 @@ async function findAlternativeAndLoad(d,track,autoplay=true){
 }
 async function loadYouTube(d,track,autoplay=false,skipAlt=false){
  ensureAudio();
+ const incomingId=track.youtubeId||track.id||"";
+ if(!skipAlt&&incomingId&&blockedYtIds.has(incomingId)&&!d.altBusy){
+  d.mode="youtube";d.track=track;d.title=track.title||"";d.artist=track.artist||"";
+  d.q("title").textContent=d.title;d.q("artist").textContent=d.artist;
+  updateModeUI(d);
+  setState(d,"Esa versión ya salió bloqueada antes. Buscando otra que sí suene…",true);
+  const ok=await findAlternativeAndLoad(d,track,true);
+  if(ok)return;
+ }
  d.audio.pause();
  d.mode="youtube";d.track=track;if(!track._alternativeFor)d.altNote="";
  d.title=track.title||"Video de YouTube";d.artist=track.artist||"";d.source=track.source||"YouTube oficial";
@@ -1800,6 +1838,8 @@ async function runSelfTest(){
   const t0=performance.now();
   const bases=await invidiousBases();
   ok("Proveedores de búsqueda listos ("+Math.round(performance.now()-t0)+" ms)",bases.length>0);
+  ok("Caché de bloqueados YouTube",blockedYtIds.has("A2VpR8HahKc"));
+  ok("Botón versión que sí suene",!!d.q("altBtn"));
  }catch(e){out.push("✗ Error: "+e.message)}
  const passed=out.filter(x=>x.startsWith("✓")).length;
  $("#selfTestOut").textContent="Prueba de funciones: "+passed+"/"+out.length+"\n"+out.join("\n");

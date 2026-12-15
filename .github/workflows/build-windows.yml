@@ -50,8 +50,9 @@ jobs:
       - name: Verificar instalador
         shell: pwsh
         run: |
-          $installer = "pc/dist/Virtual-DJ-Pocoyito-Pro-Setup-1.0.0.exe"
-          if (-not (Test-Path $installer)) { throw "No se generó el instalador" }
+          $version = (Get-Content pc/package.json -Raw | ConvertFrom-Json).version
+          $installer = "pc/dist/Virtual-DJ-Pocoyito-Pro-Setup-$version.exe"
+          if (-not (Test-Path $installer)) { throw "No se generó el instalador $installer" }
           $size = (Get-Item $installer).Length
           Write-Host "Instalador: $installer ($size bytes)"
           if ($size -lt 50MB) { throw "El instalador es demasiado pequeño: $size bytes" }
@@ -62,7 +63,7 @@ jobs:
         with:
           name: Virtual-DJ-Pocoyito-Pro-Windows
           path: |
-            pc/dist/Virtual-DJ-Pocoyito-Pro-Setup-1.0.0.exe
+            pc/dist/Virtual-DJ-Pocoyito-Pro-Setup-*.exe
             pc/README-PC.md
           if-no-files-found: error
           retention-days: 30
@@ -72,18 +73,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $tag = "pc-v1.0.0"
-          $installer = "pc/dist/Virtual-DJ-Pocoyito-Pro-Setup-1.0.0.exe"
+          $version = (Get-Content pc/package.json -Raw | ConvertFrom-Json).version
+          $tag = "pc-v$version"
+          $installer = "pc/dist/Virtual-DJ-Pocoyito-Pro-Setup-$version.exe"
           $notes = @"
           Virtual DJ Pocoyito Pro para Windows 10/11 de 64 bits.
 
-          Incluye biblioteca local persistente, YouTube/YT Music sin puente, EQ, filtro, FX, sampler, MIDI con aprendizaje, AutoDJ y grabación local.
+          Incluye biblioteca local persistente, YouTube/YT Music sin puente, EQ, filtro, FX, sampler, MIDI con aprendizaje, AutoDJ y grabación local. Si YouTube bloquea una versión, busca otra que sí suene automáticamente. Nueva cabina Two Decks profesional.
 
           El instalador no tiene firma digital comercial todavía; Windows SmartScreen puede pedir confirmación con Más información > Ejecutar de todas formas.
           "@
           gh release view $tag *> $null
           if ($LASTEXITCODE -ne 0) {
-            gh release create $tag $installer "pc/README-PC.md" --title "Virtual DJ Pocoyito Pro 1.0.0 para PC" --notes $notes
+            gh release create $tag $installer "pc/README-PC.md" --title "Virtual DJ Pocoyito Pro $version para PC" --notes $notes
           } else {
             gh release upload $tag $installer "pc/README-PC.md" --clobber
           }

@@ -1,1 +1,61 @@
-{"author":"DJCHAMBA","build":{"appId":"com.djchamba.virtualdj.pocoyito","asar":true,"compression":"maximum","copyright":"Copyright © 2026 DJCHAMBA","directories":{"output":"dist"},"files":["src/**/*","package.json"],"nsis":{"allowElevation":true,"allowToChangeInstallationDirectory":true,"createDesktopShortcut":true,"createStartMenuShortcut":true,"deleteAppDataOnUninstall":false,"installerLanguages":["es_ES"],"language":"3082","oneClick":false,"perMachine":false,"runAfterFinish":true,"shortcutName":"Virtual DJ Pocoyito Pro","uninstallDisplayName":"Virtual DJ Pocoyito Pro"},"productName":"Virtual DJ Pocoyito Pro","win":{"artifactName":"Virtual-DJ-Pocoyito-Pro-Setup-${version}.${ext}","icon":"build/icon.ico","requestedExecutionLevel":"asInvoker","target":[{"arch":["x64"],"target":"nsis"}]}},"description":"Cabina DJ profesional para PC con biblioteca local, YouTube oficial sin puente, EQ, FX, sampler, MIDI, AutoDJ y grabación.","devDependencies":{"electron":"^39.2.7","electron-builder":"^26.0.12"},"license":"UNLICENSED","main":"src/main.js","name":"virtual-dj-pocoyito-pro","private":true,"scripts":{"dist:win":"electron-builder --win nsis --x64","pack:win":"electron-builder --win dir --x64","start":"electron ."},"version":"1.0.0"}
+{
+  "author": "DJCHAMBA",
+  "build": {
+    "appId": "com.djchamba.virtualdj.pocoyito",
+    "asar": true,
+    "compression": "maximum",
+    "copyright": "Copyright © 2026 DJCHAMBA",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "nsis": {
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false,
+      "installerLanguages": [
+        "es_ES"
+      ],
+      "language": "3082",
+      "oneClick": false,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "shortcutName": "Virtual DJ Pocoyito Pro",
+      "uninstallDisplayName": "Virtual DJ Pocoyito Pro"
+    },
+    "productName": "Virtual DJ Pocoyito Pro",
+    "win": {
+      "artifactName": "Virtual-DJ-Pocoyito-Pro-Setup-${version}.${ext}",
+      "icon": "build/icon.ico",
+      "requestedExecutionLevel": "asInvoker",
+      "target": [
+        {
+          "arch": [
+            "x64"
+          ],
+          "target": "nsis"
+        }
+      ]
+    }
+  },
+  "description": "Cabina DJ profesional para PC con biblioteca local, YouTube oficial sin puente, EQ, FX, sampler, MIDI, AutoDJ y grabación.",
+  "devDependencies": {
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12"
+  },
+  "license": "UNLICENSED",
+  "main": "src/main.js",
+  "name": "virtual-dj-pocoyito-pro",
+  "private": true,
+  "scripts": {
+    "dist:win": "electron-builder --win nsis --x64",
+    "pack:win": "electron-builder --win dir --x64",
+    "start": "electron ."
+  },
+  "version": "1.1.0"
+}

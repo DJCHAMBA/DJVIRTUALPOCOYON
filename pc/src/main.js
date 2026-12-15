@@ -289,7 +289,8 @@ async function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
-      backgroundThrottling: false
+      backgroundThrottling: false,
+      autoplayPolicy: "no-user-gesture-required"
     }
   });
 

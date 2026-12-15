@@ -1,10 +1,10 @@
-# Virtual DJ Pocoyito Pro — PC
+# Virtual DJ Pocoyito Pro 1.1.0 — PC
 
 Versión instalable para Windows 10/11 de 64 bits.
 
 ## Instalación
 
-1. Ejecuta `Virtual-DJ-Pocoyito-Pro-Setup-1.0.0.exe`.
+1. Ejecuta `Virtual-DJ-Pocoyito-Pro-Setup-1.1.0.exe`.
 2. Elige la carpeta de instalación si quieres cambiarla.
 3. Al terminar se crean accesos directos en el Escritorio y en el menú Inicio.
 4. Abre **Virtual DJ Pocoyito Pro**.
@@ -47,3 +47,8 @@ Algunos videos pueden bloquear la reproducción incrustada o mostrar anuncios se
 ## Privacidad
 
 Tus archivos locales no se suben a ningún servidor. La búsqueda sin clave usa proveedores públicos de metadatos solo para encontrar el ID del video; la reproducción la hace el reproductor oficial de YouTube.
+
+## Novedades 1.1.0
+
+- Si YouTube bloquea una versión incrustada, la app busca y prueba otra versión de la misma canción automáticamente hasta encontrar una que sí suene.
+- Nueva cabina Two Decks profesional: waveforms arriba, Deck A azul, Deck B rojo, jogs grandes, pads de colores, mezcladora central y biblioteca en lista.

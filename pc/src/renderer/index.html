@@ -65,10 +65,86 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .desktopOnly{display:none}body.desktop .desktopOnly{display:inline-flex}
 .libraryPath{font-size:11px;color:#7c86ad;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:1050px){.cabina{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.jog{width:128px;height:128px}}
+
+/* ===== Skin Two Decks profesional (referencia visual del usuario) ===== */
+body{background:#101010;color:#e8e8e8;font-family:"Segoe UI",Arial,sans-serif}
+.top{background:linear-gradient(#2a2a2a,#171717);border-bottom:1px solid #000;padding:5px 10px;gap:10px;min-height:44px}
+.logo{background:#e10600;color:#fff;font-style:italic;font-weight:900;letter-spacing:-.03em;padding:4px 8px;font-size:21px;line-height:1}
+.proBadge{background:#222;border:1px solid #555;color:#fff;border-radius:2px}
+.topMeta{font-size:11px;letter-spacing:.08em;color:#bbb}.topMeta b{background:#333;border:1px solid #555;padding:4px 14px;color:#fff}
+.limiterOn{color:#7CFC00;font-weight:800}
+.top button{background:linear-gradient(#3d3d3d,#242424);border:1px solid #555;border-radius:2px;min-height:30px;padding:4px 10px}
+.top button.on{background:linear-gradient(#555,#333);border-color:#999}
+#bridgeTxt{color:#aaa}
+.topWave{display:grid;grid-template-columns:54px 1fr 2px 1fr 54px;align-items:stretch;background:#050505;border-bottom:1px solid #333;height:78px}
+.deckTag{display:grid;place-items:center;font-size:30px;font-weight:900;color:#fff}
+.tagA{background:#0094d9}.tagB{background:#222;color:#fff}
+.topWaveSlot{position:relative;overflow:hidden;background:linear-gradient(#111,#050505)}
+.topWaveSlot canvas.wave{width:100%;height:78px;margin:0;border:0;border-radius:0;background:transparent}
+.topWaveCenter{background:#ddd;box-shadow:0 0 8px #fff}
+.wrap{max-width:none;margin:0;padding:6px}
+.cabina{grid-template-columns:minmax(430px,1fr) 300px minmax(430px,1fr);gap:6px}
+.deck,.mixer,.panel{background:linear-gradient(180deg,#2c2c2c,#202020);border:1px solid #0a0a0a;outline:1px solid #3d3d3d;border-radius:2px;padding:8px;box-shadow:none;backdrop-filter:none}
+.deckA,.deckB{box-shadow:none}
+.dhead{background:#151515;border:1px solid #333;padding:7px 9px;min-height:64px}
+.dname{font-size:13px;letter-spacing:.06em}.deckA .dname{color:#19b5fe}.deckB .dname{color:#ff2a2a}
+.title{font-size:19px;line-height:1.15;color:#fff}
+.metaRow{background:#1b1b1b;border:1px solid #333;border-top:0;padding:5px 8px;color:#ddd}
+.metaRow input{background:#111;border-color:#444;border-radius:2px}
+.ytbox{border-radius:2px;border-color:#333;margin-top:6px;aspect-ratio:auto;height:158px;background:#000}
+.modeNote{border-radius:2px;background:#191919;border-color:#383838;color:#bbb;padding:5px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+canvas.wave.overview{height:42px;border-radius:2px;background:#070707;border-color:#333}
+.jogwrap{display:grid;grid-template-columns:1fr auto 58px;gap:10px;align-items:center;margin-top:8px}
+.jog{width:218px;height:218px;margin:0 auto;border:10px solid #3a3a3a;background:radial-gradient(circle at 50% 50%,#151515 0 30%,#2e2e2e 31% 58%,#111 59% 100%);box-shadow:inset 0 0 0 2px #555,0 4px 14px rgba(0,0,0,.7)}
+.deckA .jog{border-color:#333}.deckB .jog{border-color:#333}
+.jog i{width:7px;height:76px;top:8px;border-radius:2px}
+.deckA .jog i{background:#00aaff}.deckB .jog i{background:#ff1111}
+.jog em{inset:36%;border:0;color:#fff;font-size:15px}
+.deckA .jog em{background:#e10600}.deckB .jog em{background:#e10600}
+.transport{gap:7px;min-width:190px}
+.transport button,.deck .row button,.mixer button{background:linear-gradient(#454545,#292929);border:1px solid #111;outline:1px solid #4a4a4a;border-radius:2px;color:#eee;min-height:34px}
+.transport .play{font-size:17px;padding:11px;background:linear-gradient(#4b4b4b,#2b2b2b)}
+.deckA .play.on{background:linear-gradient(#008fd0,#005f8f)}
+.deckB .play.on{background:linear-gradient(#d90404,#8f0000)}
+.tempo input{height:218px;width:42px}
+.deckA input[type=range]{accent-color:#00aaff}.deckB input[type=range]{accent-color:#ff2222}
+.pads{gap:5px;margin-top:9px}
+.pad{min-height:42px;border-radius:2px;border:1px solid #111;outline:1px solid #555;color:#fff;font-size:13px}
+.deckA .pad{background:linear-gradient(#00a3e0,#0077b6)}
+.deckB .pad{background:linear-gradient(#e10600,#a80000)}
+.cueHint{margin-top:3px}.cueHint .small{color:#999;font-size:11px;letter-spacing:.05em}
+.loopRow,.jumpRow,.fxrow{background:#1d1d1d;border:1px solid #333;padding:6px;margin-top:6px}
+.loopRow b,.jumpRow b,.fxrow b{font-size:11px;letter-spacing:.08em;color:#ccc}
+.vu{height:10px;border-radius:2px;background:#050505;border-color:#333;margin-top:7px}
+.mixer{background:linear-gradient(180deg,#262626,#1c1c1c)}
+.mixer h3{letter-spacing:.12em;font-size:14px}
+.knobs{gap:4px 10px}.kcol h4{font-size:12px;letter-spacing:.08em}
+.knob{width:42px;height:42px;background:radial-gradient(circle at 35% 30%,#666,#1a1a1a 72%);border-color:#777}
+.klabel{color:#bbb;font-size:10px;letter-spacing:.06em}
+.faders input{height:230px}
+#chA{accent-color:#00aaff}#chB{accent-color:#ff2222}
+.xf{accent-color:#ddd}
+.panel.mt{margin-top:6px}
+.panel h3{letter-spacing:.06em}
+.sampler button{background:linear-gradient(#3d3d3d,#252525);border-radius:2px;border-color:#111;outline:1px solid #4a4a4a;min-height:44px}
+.tabs{gap:4px}.tab{background:linear-gradient(#3d3d3d,#262626);border-radius:2px;border-color:#111;outline:1px solid #4a4a4a}
+.tab.on{background:linear-gradient(#555,#333);border-color:#888}
+#tab-yt input,#tab-yt select,#tab-files input{background:#151515;border-color:#444;border-radius:2px}
+.results{grid-template-columns:1fr;gap:0;margin-top:8px;border:1px solid #333}
+.track{background:#1e1e1e;border:0;border-bottom:1px solid #333;border-radius:0;padding:5px 8px;min-height:56px}
+.track:nth-child(even){background:#242424}
+.track img{width:76px;height:44px;border-radius:2px}
+.track button{background:linear-gradient(#454545,#2a2a2a);border-radius:2px;border-color:#111;outline:1px solid #4a4a4a;min-height:32px}
+.list{gap:0}.list .track{border-bottom:1px solid #333}
+.small{color:#aaa}
+::-webkit-scrollbar-thumb{background:#444;border-color:#161616}::-webkit-scrollbar-track{background:#1a1a1a}
+@media(max-width:1250px){.cabina{grid-template-columns:1fr 270px 1fr}.jog{width:178px;height:178px}.tempo input{height:178px}.transport{min-width:150px}.title{font-size:16px}}
+@media(max-width:900px){.cabina{grid-template-columns:1fr}.topWave{height:58px}.topWaveSlot canvas.wave{height:58px}}
+.deckB .B{color:#ff2a2a}.dhead button{background:linear-gradient(#454545,#2a2a2a);border:1px solid #111;outline:1px solid #4a4a4a;border-radius:2px}.top{flex-wrap:nowrap;overflow-x:auto}.top>*{flex:0 0 auto}
 </style></head><body>
 <div id="dropHint">Suelta el audio para agregarlo a Archivos</div>
 <header class="top">
- <div class="logo">VIRTUAL DJ <span>POCO</span><b>YITO</b></div><span class="proBadge">PRO PC</span>
+ <div class="logo">VIRTUAL DJ</div><span class="proBadge">POCOYITO PRO</span><span class="topMeta">DISEÑO <b>TWO DECKS</b></span><span class="topMeta">MAESTRO</span><span class="topMeta limiterOn">LIMITER</span>
  <span><span id="led" class="led ok"></span> <span id="bridgeTxt" class="small">PC Pro · sin puente · YouTube oficial + biblioteca local</span></span>
  <button id="openYtMusic">Abrir YT Music</button>
  <button id="autoBtn">AutoDJ: OFF</button>
@@ -77,6 +153,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  <button id="fsBtn">Pantalla completa</button>
  <span class="small">Sesión <span id="clock">00:00</span></span>
 </header>
+<section class="topWave" aria-label="Waveforms de los decks">
+ <div class="deckTag tagA">A</div><div class="topWaveSlot" id="topWaveA"></div>
+ <div class="topWaveCenter"></div>
+ <div class="topWaveSlot" id="topWaveB"></div><div class="deckTag tagB">B</div>
+</section>
 <div class="wrap">
  <section class="cabina" id="cabina"></section>
 
@@ -197,13 +278,13 @@ function deckHTML(id){
   <div class="title" data-r="title">Busca en YouTube, pega un enlace, carga un archivo o un demo</div>
   <div class="small" data-r="artist"></div></div>
   <button data-r="pfl">PFL / CUE audífonos</button></div>
-  <div class="meta"><span data-r="time">0:00 / --:--</span><span>Restan <b data-r="remain">--:--</b></span>
+  <div class="meta metaRow"><span data-r="time">0:00 / --:--</span><span>Restan <b data-r="remain">--:--</b></span>
   <span>BPM <input data-r="bpm" type="number" min="40" max="240" step="0.1" style="width:76px;min-height:32px" placeholder="—"> <span data-r="bpmNote" class="small"></span></span>
   <span>Tempo <b data-r="tempoVal">0.0%</b></span><span data-r="state" class="small"></span></div>
   <div class="ytbox" data-r="ytbox"><div id="ytPlayer${id}"></div></div>
   <div class="modeNote" data-r="modeNote">Modo local/demo: EQ, filtro, FX, waveform, scratch y grabación completos.</div>
-  <canvas class="wave zoom" data-r="zoom" width="900" height="110"></canvas>
-  <canvas class="wave" data-r="overview" width="900" height="80"></canvas>
+  <canvas class="wave zoom" data-deck="${id}" data-r="zoom" width="900" height="110"></canvas>
+  <canvas class="wave overview" data-deck="${id}" data-r="overview" width="900" height="80"></canvas>
   <div class="jogwrap">
    <div class="jog" data-r="jog" title="Arrastra para scratch / buscar"><i></i><em>${L}</em></div>
    <div class="transport">
@@ -215,10 +296,10 @@ function deckHTML(id){
    <label class="tempo"><span class="small">TEMPO</span><input data-r="tempo" type="range" min="-100" max="100" value="0"><span class="small">±<span class="trange">16</span>%</span></label>
   </div>
   <div class="pads" data-r="cues"></div>
-  <div class="row"><span class="small">Hot cues: clic crea/salta · clic derecho borra</span></div>
-  <div class="row"><b>Loop</b><button data-r="loopIn">IN</button><button data-r="loopOut">OUT</button><button data-r="loopOff">Salir</button>
+  <div class="row cueHint"><span class="small">PADS · Hot cues: clic crea/salta · clic derecho borra</span></div>
+  <div class="row loopRow"><b>LOOP</b><button data-r="loopIn">IN</button><button data-r="loopOut">OUT</button><button data-r="loopOff">Salir</button>
    ${[1,2,4,8,16].map(n=>`<button data-loop="${n}">${n}</button>`).join("")}<span class="small">beats</span></div>
-  <div class="row"><b>Beat jump</b>${[-8,-4,-1,1,4,8].map(n=>`<button data-jump="${n}">${n>0?"+"+n:n}</button>`).join("")}</div>
+  <div class="row jumpRow"><b>Beat jump</b>${[-8,-4,-1,1,4,8].map(n=>`<button data-jump="${n}">${n>0?"+"+n:n}</button>`).join("")}</div>
   <div class="row fxrow"><b>FX</b><button data-fx="echo">Echo</button><button data-fx="reverb">Reverb</button><button data-fx="flanger">Flanger</button>
    <span data-r="fxWet"></span><span class="small">wet/dry</span></div>
   <canvas class="vu" data-r="vu" width="900" height="28"></canvas>
@@ -234,6 +315,8 @@ $("#cabina").innerHTML=deckHTML(0)+`<section class="mixer"><h3 style="margin:2px
  <p class="small">EQ con kill al mínimo (-26 dB) y filtro para audio local. En YouTube, canal/crossfader/master/trim controlan el volumen oficial; EQ/filtro/FX no pueden tocar ese audio.</p>
 </section>`+deckHTML(1);
 
+document.querySelector("#topWaveA").append(document.querySelector('#deck0 [data-r="zoom"]'));
+document.querySelector("#topWaveB").append(document.querySelector('#deck1 [data-r="zoom"]'));
 /* knobs */
 function makeKnob(parent,label,min,max,val,fmtFn,onChange){
  const row=document.createElement("div");row.className="krow";
@@ -256,7 +339,7 @@ function makeKnob(parent,label,min,max,val,fmtFn,onChange){
 let AC=null,master,limiter,analyserM,recDest,samplerGain,recorder=null,recChunks=[],recStart=0;
 const decks=[];
 for(let i=0;i<2;i++){
- const el=document.querySelector("#deck"+i),q=r=>el.querySelector(`[data-r="${r}"]`);
+ const el=document.querySelector("#deck"+i),q=r=>el.querySelector(`[data-r="${r}"]`)||document.querySelector(`[data-deck="${i}"][data-r="${r}"]`);
  const audio=new Audio();audio.preload="auto";audio.crossOrigin="anonymous";
  decks.push({id:i,el,q,audio,title:"",artist:"",source:"",bpm:0,bpmEst:false,cue:0,cues:Array(8).fill(null),
   loop:{on:false,in:0,out:0},peaks:null,duration:0,angle:0,fx:{echo:false,reverb:false,flanger:false},wet:.35,
@@ -348,14 +431,21 @@ async function ensureYouTubePlayer(d){
       if(data&&data.author&&!d.artist){d.artist=data.author;d.q("artist").textContent=data.author}
      }catch(err){}
      setPlayUI(d,e.data===1);
-     if(e.data===1){pushHistory(d);setState(d,"Reproduciendo desde YouTube oficial")}
+     if(d.ytTrial&&e.data===1){const t=d.ytTrial;d.ytTrial=null;t.resolve(true)}
+     if(e.data===1){pushHistory(d);setState(d,d.altNote||"Reproduciendo desde YouTube oficial")}
      if(e.data===0&&autoDJ)autoAdvance(d);
     },
     onPlaybackRateChange:e=>{d.ytRate=e.data||d.ytRate;updateTempo(d)},
     onError:e=>{
      const msgs={2:"enlace o ID no válido",5:"error del reproductor HTML5 de YouTube",100:"video no encontrado o privado",101:"el dueño no permite reproducirlo incrustado",150:"el dueño no permite reproducirlo incrustado"};
-     setState(d,"YouTube: "+(msgs[e.data]||("error "+e.data))+". Prueba otro resultado o pega otro enlace.",true);
      setPlayUI(d,false);
+     if(d.ytTrial){const t=d.ytTrial;d.ytTrial=null;t.resolve(false);return}
+     if([100,101,150].includes(e.data)&&d.track&&!d.altBusy){
+      setState(d,"Esa versión está bloqueada por YouTube. Buscando otra versión que sí suene…",true);
+      findAlternativeAndLoad(d,d.track,true).catch(()=>{});
+      return;
+     }
+     setState(d,"YouTube: "+(msgs[e.data]||("error "+e.data))+". Prueba otro resultado o pega otro enlace.",true);
     }
    }
   });
@@ -602,10 +692,94 @@ async function loadBlob(d,blob,track){
  d.audio.src=d.objUrl;d.audio.load();updateTempo(d);
  const buf=await blob.arrayBuffer();decodeAndAnalyze(d,buf);
 }
-async function loadYouTube(d,track,autoplay=false){
+
+function coreTitle(title){
+ return String(title||"").replace(/\([^)]*\)|\[[^\]]*\]/g," ")
+  .replace(/\b(official|audio|video|lyrics?|letra|hd|hq|remaster(?:ed)?|visualizer)\b/gi," ")
+  .replace(/\s+/g," ").trim();
+}
+function titleTokens(text){
+ return new Set(coreTitle(text).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+  .split(/[^a-z0-9]+/).filter(w=>w.length>2));
+}
+function candidateScore(track,cand){
+ const want=titleTokens((track.artist||"")+" "+track.title);
+ const got=titleTokens((cand.artist||"")+" "+cand.title);
+ let overlap=0;want.forEach(w=>{if(got.has(w))overlap++});
+ let score=overlap*20;
+ if(track.duration&&cand.duration){
+  const diff=Math.abs(track.duration-cand.duration);
+  score+=diff<=3?60:diff<=8?45:diff<=20?25:diff<=45?5:-40;
+ }
+ const t=(cand.title||"").toLowerCase();
+ if(/lyrics|letra/.test(t))score+=8;
+ if(/live|en vivo|remix|cover|karaoke|instrumental|sped up|slowed|nightcore|8d/.test(t)&&
+    !/live|remix|cover|karaoke|instrumental/.test((track.title||"").toLowerCase()))score-=35;
+ if(/official audio|official video/.test(t))score-=6;
+ return score;
+}
+async function searchAnyYouTube(query){
+ const attempts=[()=>searchPiped(query,"youtube"),()=>searchInvidious(query,"youtube")];
+ for(const attempt of attempts){
+  try{const found=await attempt();if(found.results&&found.results.length)return found.results}catch(e){}
+ }
+ return [];
+}
+function waitYouTubeTrial(d,ms=7000){
+ return new Promise(resolve=>{
+  const timer=setTimeout(()=>{if(d.ytTrial){d.ytTrial=null;resolve(false)}},ms);
+  d.ytTrial={resolve:v=>{clearTimeout(timer);resolve(v)}};
+ });
+}
+async function findAlternativeAndLoad(d,track,autoplay=true){
+ if(d.altBusy)return false;
+ d.altBusy=true;
+ const tried=new Set(track._tried||[]);
+ if(track.youtubeId||track.id)tried.add(track.youtubeId||track.id);
+ const core=coreTitle(track.title)||track.title;
+ const artist=(track.artist||"").replace(/\s*-\s*Topic$/i,"").trim();
+ const queries=[...new Set([
+  (artist+" "+core).trim(),
+  (artist+" "+core+" lyrics").trim(),
+  (core+" audio").trim()
+ ].filter(Boolean))];
+ try{
+  setState(d,"Esa versión está bloqueada. Buscando otra que sí suene…",true);
+  const found=[];
+  for(const q of queries){
+   const results=await searchAnyYouTube(q);
+   results.forEach(r=>{const c=cleanTrack(r,"YouTube oficial · alternativa");if(c.youtubeId&&!tried.has(c.youtubeId))found.push(c)});
+   if(found.length>=14)break;
+  }
+  const unique=[...new Map(found.map(c=>[c.youtubeId,c])).values()]
+   .sort((a,b)=>candidateScore(track,b)-candidateScore(track,a)).slice(0,8);
+  if(!unique.length)throw new Error("sin alternativas");
+  for(const cand of unique){
+   tried.add(cand.youtubeId);
+   cand._tried=[...tried];
+   cand._alternativeFor=track.title;
+   setState(d,"Probando otra versión: "+cand.title+"…");
+   const trial=waitYouTubeTrial(d,8000);
+   await loadYouTube(d,cand,true,true);
+   const ok=await trial;
+   if(ok){
+    d.altNote="La versión original estaba bloqueada; esta alternativa sí suena: "+cand.title;
+    setState(d,d.altNote);
+    if(!autoplay){try{d.yt.pauseVideo()}catch(e){}}
+    return true;
+   }
+  }
+  throw new Error("todas las alternativas salieron bloqueadas");
+ }catch(e){
+  d.altNote="";
+  setState(d,"YouTube bloqueó esa canción y no encontré otra versión reproducible. Prueba otro resultado o cárgala como archivo local.",true);
+  return false;
+ }finally{d.altBusy=false}
+}
+async function loadYouTube(d,track,autoplay=false,skipAlt=false){
  ensureAudio();
  d.audio.pause();
- d.mode="youtube";d.track=track;
+ d.mode="youtube";d.track=track;if(!track._alternativeFor)d.altNote="";
  d.title=track.title||"Video de YouTube";d.artist=track.artist||"";d.source=track.source||"YouTube oficial";
  d.ytVideoId=track.youtubeId||track.id||"";d.ytPlaylistId=track.playlistId||"";
  d.ytDuration=track.duration||0;d.duration=d.ytDuration;d.ytTime=0;d.ytState=5;d.pendingPlay=!!autoplay;
@@ -837,7 +1011,7 @@ async function doSearch(){
    renderResults(found.results,label);
    $("#led").className="led ok";
    $("#bridgeTxt").textContent="Sin puente · búsqueda vía "+found.provider;
-   $("#ytStatus").textContent=found.results.length+" resultados · búsqueda vía "+found.provider+" · reproducción oficial de YouTube";
+   $("#ytStatus").textContent=found.results.length+" resultados · búsqueda vía "+found.provider+" · si una versión sale bloqueada, busco otra que sí suene automáticamente";
    $("#ytStatus").className="status oktext";
    return;
   }catch(e){lastError=e}

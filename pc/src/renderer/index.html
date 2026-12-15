@@ -952,7 +952,7 @@ function detectKey(ab){
   return best.label;
  }catch(e){return ""}
 }
-async async function loadBlob(d,blob,track){
+async function loadBlob(d,blob,track){
  ensureAudio();
  d.mode="local";d.ytVideoId="";d.ytPlaylistId="";d.pendingYt=null;d.pendingPlay=false;d.ytState=-1;d.ytTime=0;d.ytDuration=0;
  if(d.yt&&d.ytReady){try{d.yt.pauseVideo()}catch(e){}}

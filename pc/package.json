@@ -43,7 +43,7 @@
       ]
     }
   },
-  "description": "Cabina DJ profesional para PC con biblioteca local, YouTube oficial sin puente, EQ, FX, sampler, MIDI, AutoDJ y grabación.",
+  "description": "Cabina DJ para PC enfocada en archivos locales, con dos decks, EQ, FX, sampler, MIDI, AutoDJ y grabación.",
   "devDependencies": {
     "electron": "^39.2.7",
     "electron-builder": "^26.0.12"
@@ -57,5 +57,5 @@
     "pack:win": "electron-builder --win dir --x64",
     "start": "electron ."
   },
-  "version": "1.3.3"
+  "version": "1.4.0"
 }

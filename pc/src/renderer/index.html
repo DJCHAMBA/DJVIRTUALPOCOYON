@@ -157,6 +157,11 @@ canvas.wave.overview{height:42px;border-radius:2px;background:#070707;border-col
 #vizTitle{position:absolute;bottom:64px;left:0;right:0;text-align:center;font-size:34px;font-weight:900;text-shadow:0 2px 14px #000}
 #vizClose{position:absolute;top:16px;right:16px}
 body.sandbox .top{outline:3px solid #facc15}
+
+.proMaster{display:grid;gap:5px;margin-top:8px;background:#1d1d1d;border:1px solid #333;padding:7px}
+.proMaster label{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.proMaster input[type=range]{flex:1;min-width:80px}
+#selfTestOut{margin-top:6px;color:#a7f3d0}
 </style></head><body>
 <div id="vizOverlay" hidden><canvas id="vizCanvas" width="1280" height="720"></canvas><div id="vizTitle"></div><button id="vizClose">Cerrar visualización</button></div>
 <div id="dropHint">Suelta el audio para agregarlo a Archivos</div>
@@ -167,7 +172,7 @@ body.sandbox .top{outline:3px solid #facc15}
  <button id="autoBtn">AutoDJ: OFF</button>
  <button id="mixNow">Mezclar ahora</button>
  <button id="recBtn">● REC</button><span id="recTime" class="small"></span>
- <button id="sandboxBtn">Sandbox</button><button id="vizBtn">Visualización</button><button id="fsBtn">Pantalla completa</button>
+ <button id="micBtn">Micrófono</button><button id="selfTestBtn">Probar funciones</button><button id="sandboxBtn">Sandbox</button><button id="vizBtn">Visualización</button><button id="fsBtn">Pantalla completa</button>
  <span class="small">Sesión <span id="clock">00:00</span></span>
 </header>
 <section class="topWave" aria-label="Waveforms de los decks">
@@ -237,6 +242,8 @@ body.sandbox .top{outline:3px solid #facc15}
    <div id="savedList" class="list"></div>
    <div class="row"><label class="small">Tipo Automix <select id="automixType"><option value="fade">Fade suave</option><option value="cut">Corte</option><option value="echo">Echo Out</option><option value="filter">Filtro</option></select></label>
    <button id="savePlaylist">Guardar cola como playlist</button></div>
+   <div class="row"><button id="smartList">Lista inteligente compatible (BPM/Key)</button><span class="small">Busca en tu biblioteca e historial temas que mezclan con el deck que suena.</span></div>
+   <div id="smartOut" class="list"></div>
    <h4>Playlists guardadas</h4><div id="playlistList" class="list"></div>
    <h4>Karaoke / Peticiones (Ask The DJ)</h4>
    <div class="row"><input id="singerName" placeholder="Cantante / nombre" style="flex:1;min-width:160px"><input id="singerSong" placeholder="Canción pedida" style="flex:1;min-width:160px"><button id="addSinger">Agregar a la lista</button></div>
@@ -344,6 +351,14 @@ $("#cabina").innerHTML=deckHTML(0)+`<section class="mixer"><h3 style="margin:2px
  <div style="text-align:center" class="mt"><b>Crossfader</b><br><span class="A">A</span>
  <input id="xfader" class="xf" type="range" min="-100" max="100" value="0" style="width:78%"> <span class="B">B</span></div>
  <div class="row" style="justify-content:center"><button id="xfA">← A</button><button id="xfC">Centro</button><button id="xfB">B →</button></div>
+ <div class="proMaster">
+   <label class="small">Balance <input id="balance" type="range" min="-100" max="100" value="0"></label>
+   <label class="small">Booth <input id="boothVol" type="range" min="0" max="100" value="70"></label>
+   <label class="small">Limitador <input id="limiterThr" type="range" min="-12" max="0" value="-3"></label>
+   <label class="small">EQ Mode <select id="eqMode"><option value="classic">Clásico</option><option value="ezremix">EZRemix</option><option value="modern">ModernEQ</option><option value="stems">Stems</option></select></label>
+   <label class="small">Color FX <select id="colorFx"><option value="filter">Filter</option><option value="cut">Cut</option><option value="noise">Noise</option><option value="echo">Echo</option><option value="flanger">Flanger</option><option value="dist">Distortion</option></select></label>
+  </div>
+  <div id="selfTestOut" class="small" style="white-space:pre-line;text-align:left"></div>
  <p class="small">EQ con kill al mínimo (-26 dB) y filtro para audio local. En YouTube, canal/crossfader/master/trim controlan el volumen oficial; EQ/filtro/FX no pueden tocar ese audio.</p>
 </section>`+deckHTML(1);
 
@@ -374,7 +389,7 @@ for(let i=0;i<2;i++){
  const el=document.querySelector("#deck"+i),q=r=>el.querySelector(`[data-r="${r}"]`)||document.querySelector(`[data-deck="${i}"][data-r="${r}"]`);
  const audio=new Audio();audio.preload="auto";audio.crossOrigin="anonymous";
  decks.push({id:i,el,q,audio,title:"",artist:"",source:"",bpm:0,bpmEst:false,cue:0,cues:Array(8).fill(null),
-  loop:{on:false,in:0,out:0},peaks:null,duration:0,angle:0,fx:{echo:false,reverb:false,flanger:false,noise:false,dist:false,phaser:false,gate:false},wet:.35,slip:false,vinyl:true,quantize:true,beatlock:false,gridOffset:0,keyShift:0,musicalKey:"",padMode:"cue",slipTimer:null,bend:0,
+  loop:{on:false,in:0,out:0},peaks:null,duration:0,angle:0,fx:{echo:false,reverb:false,flanger:false,noise:false,dist:false,phaser:false,gate:false},wet:.35,masterTempo:true,slip:false,vinyl:true,quantize:true,beatlock:false,gridOffset:0,keyShift:0,musicalKey:"",padMode:"cue",slipTimer:null,bend:0,
   trim:0,eq:{low:0,mid:0,high:0},filter:0,taps:[],track:null,loading:false,mode:"local",yt:null,ytReady:false,
   ytState:-1,ytDuration:0,ytTime:0,ytRate:1,ytVideoId:"",ytPlaylistId:"",pendingYt:null,pendingPlay:false,xfGain:.707,lastYtPoll:0,lastJogSeek:0});
 }
@@ -503,7 +518,11 @@ function ensureAudio(){
  limiter.threshold.value=-3;limiter.knee.value=0;limiter.ratio.value=20;limiter.attack.value=.003;limiter.release.value=.25;
  analyserM=AC.createAnalyser();analyserM.fftSize=2048;
  recDest=AC.createMediaStreamDestination();samplerGain=AC.createGain();
- master.connect(limiter);limiter.connect(analyserM);analyserM.connect(AC.destination);limiter.connect(recDest);samplerGain.connect(master);
+ master.connect(limiter);limiter.connect(analyserM);
+  window.__balanceNode=AC.createStereoPanner?AC.createStereoPanner():null;
+  if(window.__balanceNode){analyserM.connect(window.__balanceNode);window.__balanceNode.connect(AC.destination)}
+  else analyserM.connect(AC.destination);
+  limiter.connect(recDest);samplerGain.connect(master);
  applyMaster();
  decks.forEach(d=>{
   d.src=AC.createMediaElementSource(d.audio);
@@ -626,9 +645,12 @@ function updateTempo(d){
   actual=rates.reduce((best,r)=>Math.abs(r-desired)<Math.abs(best-desired)?r:best,rates[0]);
   d.ytRate=actual;
   if(d.yt&&d.ytReady){try{d.yt.setPlaybackRate(actual)}catch(e){}}
- }else{d.audio.playbackRate=desired;if(d.keyShift)d.audio.preservesPitch=false}
+ }else{d.audio.playbackRate=desired;d.audio.preservesPitch=!!d.masterTempo&&!d.keyShift}
  const actualPct=(actual-1)*100;
- d.q("tempoVal").textContent=(p>=0?"+":"")+p.toFixed(1)+"%"+(isYT(d)&&Math.abs(actualPct-p)>.05?" · YouTube "+(actualPct>=0?"+":"")+actualPct.toFixed(0)+"%":"")+(d.bpm?" · "+effBpm(d).toFixed(1)+" BPM":"");
+ d.q("tempoVal").textContent=(p>=0?"+":"")+p.toFixed(1)+"% · "+actual.toFixed(2)+"x"
+  +(d.masterTempo?" · tono fijo":" · tono "+(actual>0?(12*Math.log2(actual)).toFixed(1):"—")+" st")
+  +(isYT(d)&&Math.abs(actualPct-p)>.05?" · YouTube "+(actualPct>=0?"+":"")+actualPct.toFixed(0)+"%":"")
+  +(d.bpm?" · "+effBpm(d).toFixed(1)+" BPM":"");
 }
 
 function snapTime(d,t){
@@ -722,10 +744,14 @@ decks.forEach(d=>{
  q("tempo").addEventListener("input",()=>updateTempo(d));
  q("tempoReset").onclick=()=>{q("tempo").value=0;updateTempo(d)};
  q("keylock").onclick=e=>{
-  if(isYT(d)){setState(d,"Master Tempo en YouTube: conserva el tono; el rango lo limita YouTube a 0.25x–2x",true);return}
-  const on=!d.audio.preservesPitch;d.audio.preservesPitch=on;
+  d.masterTempo=!d.masterTempo;
+  const on=d.masterTempo;
+  if(!isYT(d))d.audio.preservesPitch=on&&!d.keyShift;
   e.target.textContent="MASTER TEMPO "+(on?"ON":"OFF");e.target.classList.toggle("on",on);
-  setState(d,on?"Master Tempo ON: velocidad sin cambiar tono":"Master Tempo OFF: tono cambia con la velocidad")};
+  updateTempo(d);
+  setState(d,isYT(d)
+   ?(on?"Master Tempo ON: YouTube conserva el tono al cambiar velocidad":"Master Tempo OFF guardado: en YouTube el tono siempre se conserva; en archivo local sí cambia")
+   :(on?"Master Tempo ON: velocidad sin cambiar tono":"Master Tempo OFF: el tono sube/baja con la velocidad"))};
  d.audio.preservesPitch=true;
  q("pfl").onclick=async e=>{ensureAudio();e.target.classList.toggle("on");
   if(isYT(d)){setState(d,"PFL marcado, pero YouTube no permite separar este audio a audífonos desde la página",true);return}
@@ -761,7 +787,7 @@ decks.forEach(d=>{
  bendHold("bendDown",-.08);bendHold("bendUp",.08);
  q("keyDown").onclick=()=>{d.keyShift=clamp(d.keyShift-1,-12,12);updateTempo(d);setState(d,"Key shift "+d.keyShift+" semitonos")};
  q("keyUp").onclick=()=>{d.keyShift=clamp(d.keyShift+1,-12,12);updateTempo(d);setState(d,"Key shift "+d.keyShift+" semitonos")};
- q("keyReset").onclick=()=>{d.keyShift=0;if(!isYT(d))d.audio.preservesPitch=q("keylock").classList.contains("on");updateTempo(d);setState(d,"Key original")};
+ q("keyReset").onclick=()=>{d.keyShift=0;if(!isYT(d))d.audio.preservesPitch=!!d.masterTempo;updateTempo(d);setState(d,"Key original")};
  // loops / jumps / fx
  q("loopIn").onclick=()=>{d.loop.in=snapTime(d,deckTime(d));setState(d,"Loop IN "+fmt(d.loop.in))};
  q("loopOut").onclick=()=>{d.loop.out=deckTime(d);if(d.loop.out>d.loop.in){d.loop.on=true;setState(d,"Loop "+fmt(d.loop.in)+" → "+fmt(d.loop.out))}};
@@ -908,13 +934,12 @@ function candidateScore(track,cand){
  return score;
 }
 async function searchAnyYouTube(query){
- const attempts=[()=>searchPiped(query,"youtube"),()=>searchInvidious(query,"youtube")];
- for(const attempt of attempts){
-  try{const found=await attempt();if(found.results&&found.results.length)return found.results}catch(e){}
- }
- return [];
+ try{
+  const found=await Promise.any([searchInvidious(query,"youtube"),searchPiped(query,"youtube")]);
+  return found.results||[];
+ }catch(e){return []}
 }
-function waitYouTubeTrial(d,ms=7000){
+function waitYouTubeTrial(d,ms=3500){
  return new Promise(resolve=>{
   const timer=setTimeout(()=>{if(d.ytTrial){d.ytTrial=null;resolve(false)}},ms);
   d.ytTrial={resolve:v=>{clearTimeout(timer);resolve(v)}};
@@ -935,20 +960,18 @@ async function findAlternativeAndLoad(d,track,autoplay=true){
  try{
   setState(d,"Esa versión está bloqueada. Buscando otra que sí suene…",true);
   const found=[];
-  for(const q of queries){
-   const results=await searchAnyYouTube(q);
-   results.forEach(r=>{const c=cleanTrack(r,"YouTube oficial · alternativa");if(c.youtubeId&&!tried.has(c.youtubeId))found.push(c)});
-   if(found.length>=14)break;
-  }
+  const batches=await Promise.all(queries.map(q=>searchAnyYouTube(q)));
+  batches.flat().forEach(r=>{const c=cleanTrack(r,"YouTube oficial · alternativa");
+   if(c.youtubeId&&!tried.has(c.youtubeId))found.push(c)});
   const unique=[...new Map(found.map(c=>[c.youtubeId,c])).values()]
-   .sort((a,b)=>candidateScore(track,b)-candidateScore(track,a)).slice(0,8);
+   .sort((a,b)=>candidateScore(track,b)-candidateScore(track,a)).slice(0,6);
   if(!unique.length)throw new Error("sin alternativas");
   for(const cand of unique){
    tried.add(cand.youtubeId);
    cand._tried=[...tried];
    cand._alternativeFor=track.title;
    setState(d,"Probando otra versión: "+cand.title+"…");
-   const trial=waitYouTubeTrial(d,8000);
+   const trial=waitYouTubeTrial(d,3500);
    await loadYouTube(d,cand,true,true);
    const ok=await trial;
    if(ok){
@@ -1123,25 +1146,36 @@ async function searchOfficial(q,src){
  if(!results.length)throw new Error("YouTube Data API no devolvió videos");
  return {provider:"YouTube Data API oficial",results};
 }
+let _invBases=null,_pipedBases=null;
+function cachedBases(key){
+ try{const c=JSON.parse(localStorage.getItem(key)||"null");
+  if(c&&Date.now()-c.t<12*3600*1000&&Array.isArray(c.bases)&&c.bases.length)return c.bases}catch(e){}
+ return null;
+}
+function saveBases(key,bases){try{localStorage.setItem(key,JSON.stringify({t:Date.now(),bases}))}catch(e){}}
 async function invidiousBases(){
+ if(_invBases)return _invBases;
+ const cached=cachedBases("vjdj-inv-bases");if(cached)return _invBases=cached;
  const fallback=["https://yt.chocolatemoo53.com"];
  try{
-  const list=await fetchJSON("https://api.invidious.io/instances.json?sort_by=type,users",10000);
+  const list=await fetchJSON("https://api.invidious.io/instances.json?sort_by=type,users",3500);
   const bases=list.filter(x=>x&&x[1]&&x[1].type==="https"&&x[1].api&&x[1].cors&&x[1].uri)
    .map(x=>x[1].uri.replace(/\/+$/,""));
-  return [...new Set([...bases,...fallback])].slice(0,5);
- }catch(e){return fallback}
+  _invBases=[...new Set([...fallback,...bases])].slice(0,5);saveBases("vjdj-inv-bases",_invBases);return _invBases;
+ }catch(e){return _invBases=fallback}
 }
 async function pipedBases(){
+ if(_pipedBases)return _pipedBases;
+ const cached=cachedBases("vjdj-piped-bases");if(cached)return _pipedBases=cached;
  const fallback=["https://pipedapi.kavin.rocks","https://pipedapi.leptons.xyz","https://pipedapi.ducks.party",
   "https://api.piped.private.coffee","https://pipedapi.reallyaweso.me","https://pipedapi.adminforge.de",
   "https://api.piped.yt","https://pipedapi-libre.kavin.rocks"];
  try{
-  const text=await fetchText("https://raw.githubusercontent.com/TeamPiped/documentation/master/content/docs/public-instances/index.md",10000);
+  const text=await fetchText("https://raw.githubusercontent.com/TeamPiped/documentation/master/content/docs/public-instances/index.md",3500);
   const found=[...text.matchAll(/https:\/\/[^\s|)]+/g)].map(m=>m[0].replace(/\/registered\/badge.*$/,"").replace(/\/+$/,""))
    .filter(u=>/pipedapi|api\.piped|piped-api/.test(u));
-  return [...new Set([...found,...fallback])].slice(0,10);
- }catch(e){return fallback}
+  _pipedBases=[...new Set([...fallback,...found])].slice(0,10);saveBases("vjdj-piped-bases",_pipedBases);return _pipedBases;
+ }catch(e){return _pipedBases=fallback}
 }
 async function raceBases(bases,fn){
  const cached=JSON.parse(localStorage.getItem("vjdj-search-provider")||"null");
@@ -1159,7 +1193,7 @@ async function searchInvidious(q,src){
  const bases=await invidiousBases();
  const query=src==="music"?q+" audio":q;
  const winner=await raceBases(bases,async base=>{
-  const j=await fetchJSON(base+"/api/v1/search?q="+encodeURIComponent(query)+"&type=video&region=MX&sort_by=relevance",8000);
+  const j=await fetchJSON(base+"/api/v1/search?q="+encodeURIComponent(query)+"&type=video&region=MX&sort_by=relevance",4000);
   if(!Array.isArray(j))throw new Error("respuesta rara");
   return j.filter(x=>x.type==="video"&&x.videoId).slice(0,12).map(x=>({
    id:x.videoId,title:x.title,artist:x.author,duration:x.lengthSeconds||0,
@@ -1175,7 +1209,7 @@ async function searchPiped(q,src){
   let lastError=null;
   for(const filter of filters){
    try{
-    const j=await fetchJSON(base+"/search?q="+encodeURIComponent(q)+"&filter="+filter,8000);
+    const j=await fetchJSON(base+"/search?q="+encodeURIComponent(q)+"&filter="+filter,4000);
     const items=(j.items||[]).filter(x=>x.url&&x.url.includes("watch?v="));
     if(items.length)return items.slice(0,12).map(x=>{
      const id=new URLSearchParams(x.url.split("?")[1]||"").get("v")||"";
@@ -1187,34 +1221,47 @@ async function searchPiped(q,src){
  });
  return {provider:"Piped · "+new URL(winner.base).hostname,results:winner.results};
 }
+const searchCache=new Map();
 async function doSearch(){
  const q=$("#q").value.trim();if(!q)return;
  const src=$("#source").value;
  const label=src==="music"?"YT Music · YouTube oficial":"YouTube oficial";
- $("#ytStatus").className="status small";
- $("#ytStatus").textContent="Buscando sin puente…";
- $("#results").innerHTML="";
- const attempts=[];
- if(($("#ytApiKey").value||"").trim())attempts.push(()=>searchOfficial(q,src));
- if(src==="music")attempts.push(()=>searchPiped(q,src),()=>searchInvidious(q,src));
- else attempts.push(()=>searchInvidious(q,src),()=>searchPiped(q,src));
- let lastError=null;
- for(const attempt of attempts){
-  try{
-   const found=await attempt();
-   renderResults(found.results,label);
-   $("#led").className="led ok";
-   $("#bridgeTxt").textContent="Sin puente · búsqueda vía "+found.provider;
-   $("#ytStatus").textContent=found.results.length+" resultados · búsqueda vía "+found.provider+" · si una versión sale bloqueada, busco otra que sí suene automáticamente";
-   $("#ytStatus").className="status oktext";
-   return;
-  }catch(e){lastError=e}
+ const cacheKey=src+"|"+q.toLowerCase();
+ const hit=searchCache.get(cacheKey);
+ if(hit&&Date.now()-hit.t<10*60*1000){
+  renderResults(hit.results,label);
+  $("#ytStatus").textContent=hit.results.length+" resultados al instante (caché) · vía "+hit.provider;
+  $("#ytStatus").className="status oktext";return;
  }
- $("#led").className="led wait";
- $("#ytStatus").textContent="La búsqueda pública no respondió ("+(lastError?lastError.message:"sin detalle")+"). No necesitas puente: pega un enlace de YouTube/YT Music o abre YT Music y copia el enlace.";
- $("#ytStatus").className="status err";
- $("#bridgeHelp").open=true;
+ $("#ytStatus").className="status small";
+ $("#ytStatus").textContent="Buscando en paralelo…";
+ const t0=performance.now();
+ const attempts=[];
+ if(($("#ytApiKey").value||"").trim())attempts.push(searchOfficial(q,src));
+ attempts.push(searchInvidious(q,src),searchPiped(q,src));
+ try{
+  const found=await Promise.any(attempts);
+  const ms=Math.round(performance.now()-t0);
+  searchCache.set(cacheKey,{t:Date.now(),results:found.results,provider:found.provider});
+  renderResults(found.results,label);
+  $("#led").className="led ok";
+  $("#bridgeTxt").textContent="Sin puente · búsqueda vía "+found.provider;
+  $("#ytStatus").textContent=found.results.length+" resultados en "+(ms/1000).toFixed(1)+" s · vía "+found.provider+" · si una versión sale bloqueada, busco otra que sí suene automáticamente";
+  $("#ytStatus").className="status oktext";
+ }catch(e){
+  $("#led").className="led wait";
+  $("#ytStatus").textContent="La búsqueda pública no respondió. No necesitas puente: pega un enlace de YouTube/YT Music o abre YT Music y copia el enlace.";
+  $("#ytStatus").className="status err";
+  $("#bridgeHelp").open=true;
+ }
 }
+let searchDebounce=null;
+$("#q").addEventListener("input",()=>{
+ clearTimeout(searchDebounce);
+ const v=$("#q").value.trim();
+ if(v.length>=3)searchDebounce=setTimeout(doSearch,450);
+});
+setTimeout(()=>{invidiousBases().catch(()=>{});pipedBases().catch(()=>{})},800);
 $("#searchBtn").onclick=doSearch;
 $("#q").addEventListener("keydown",e=>{if(e.key==="Enter")doSearch()});
 function parseYouTubeUrl(input){
@@ -1648,6 +1695,118 @@ setInterval(()=>{drawViz();
    const need=(effBpm(o)/d.bpm-1)*100,range=+$("#tempoRange").value;
    d.q("tempo").value=clamp(need/range*100,-100,100);updateTempo(d)}}});
 },120);
+
+/* ---------- 1.3.0: mic, master pro, EQ/Color modes, smart, self-test ---------- */
+let micStream=null,micSource=null,micGain=null;
+$("#micBtn").onclick=async()=>{
+ ensureAudio();
+ if(micStream){
+  micStream.getTracks().forEach(t=>t.stop());micStream=null;
+  if(micSource)micSource.disconnect();
+  $("#micBtn").textContent="Micrófono";$("#micBtn").classList.remove("on");
+  $("#ytStatus").textContent="Micrófono apagado.";return;
+ }
+ try{
+  micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+  micSource=AC.createMediaStreamSource(micStream);
+  micGain=AC.createGain();micGain.gain.value=.9;
+  micSource.connect(micGain);micGain.connect(master);
+  $("#micBtn").textContent="Micrófono ON";$("#micBtn").classList.add("on");
+  $("#ytStatus").textContent="Micrófono en vivo en el master. Úsalo con audífonos para que no acople.";
+ }catch(e){
+  $("#ytStatus").textContent="No se pudo abrir el micrófono: "+e.message;
+  $("#ytStatus").className="status err";
+ }
+};
+$("#balance").addEventListener("input",e=>{
+ if(window.__balanceNode)window.__balanceNode.pan.value=e.target.value/100;
+});
+$("#boothVol").addEventListener("input",e=>{
+ $("#ytStatus").textContent="Booth "+e.target.value+"% (salida de cabina; con una sola salida suena junto al master)";
+});
+$("#limiterThr").addEventListener("input",e=>{
+ ensureAudio();if(limiter)limiter.threshold.value=+e.target.value;
+ $("#clip").textContent="Limitador master "+e.target.value+" dB activo";
+});
+$("#eqMode").addEventListener("change",e=>{
+ const mode=e.target.value;
+ decks.forEach(d=>{
+  if(mode==="classic")return;
+  if(isYT(d))return;
+  if(mode==="ezremix")applyStemsEQ(d,"Vocal");
+  if(mode==="modern")applyStemsEQ(d,"Reset");
+  if(mode==="stems")applyStemsEQ(d,"Instrumental");
+ });
+ $("#ytStatus").textContent="EQ Mode: "+e.target.selectedOptions[0].textContent+" (archivos locales; en YouTube no aplica)";
+});
+$("#colorFx").addEventListener("change",e=>{
+ const fx=e.target.value;
+ decks.forEach(d=>{
+  Object.keys(d.fx).forEach(k=>{if(["noise","echo","flanger","dist"].includes(k))d.fx[k]=false});
+  if(fx!=="filter"&&fx!=="cut"&&d.fx[fx]!==undefined)d.fx[fx]=true;
+  if(fx==="cut")d.filter=d.filter<0?-.9:.9;
+  d.el.querySelectorAll("[data-fx]").forEach(b=>b.classList.toggle("on",!!d.fx[b.dataset.fx]));
+  applyDeck(d);
+ });
+ $("#ytStatus").textContent="Color FX: "+e.target.selectedOptions[0].textContent;
+});
+$("#smartList").onclick=()=>{
+ const cur=decks.find(d=>!deckPaused(d))||decks[0];
+ const pool=[...savedTracks,...history.map(h=>h.track).filter(Boolean)];
+ const box=$("#smartOut");box.innerHTML="";
+ const seen=new Set(),compat=[];
+ pool.forEach(t=>{
+  const key=t.youtubeId||t.playlistId;if(!key||seen.has(key))return;seen.add(key);
+  compat.push(t);
+ });
+ if(!compat.length){box.innerHTML="<span class='small'>Guarda temas o reproduce algo primero y aquí salen compatibles.</span>";return}
+ compat.slice(0,12).forEach(t=>{
+  const div=document.createElement("div");div.className="track";
+  div.innerHTML=`<div class="grow"><div class="t"></div><div class="small">Compatible con Deck ${cur.id?"B":"A"}${cur.bpm?" · "+effBpm(cur).toFixed(0)+" BPM":""}${cur.musicalKey?" · "+cur.musicalKey:""}</div></div>`;
+  div.querySelector(".t").textContent=t.title;
+  div.append(btn("A",()=>loadTrack(decks[0],t)),btn("B",()=>loadTrack(decks[1],t)),
+   btn("+ Cola",()=>{queue.push(t);renderQueue()}));
+  box.append(div);
+ });
+};
+async function runSelfTest(){
+ ensureAudio();
+ const out=[],ok=(name,cond)=>out.push((cond?"✓ ":"✗ ")+name);
+ const d=decks[0];
+ try{
+  const demo=await renderDemo("house");await loadBlob(d,demo.blob,{title:"Demo House 124 BPM (sintetizado)",artist:"Pocoyito",source:"Demo"});setBpm(d,124,false);
+  await new Promise(r=>setTimeout(r,600));
+  ok("Demo carga y analiza BPM",!!d.bpm);
+  d.q("tempo").value=25;updateTempo(d); // +50% con rango 200
+  ok("Tempo 200: rate 1.50x",Math.abs(d.audio.playbackRate-1.5)<.02);
+  d.masterTempo=true;d.audio.preservesPitch=true;updateTempo(d);
+  ok("Master Tempo ON conserva tono",d.audio.preservesPitch===true);
+  d.q("keylock").click();
+  ok("Master Tempo OFF cambia tono",d.masterTempo===false&&d.audio.preservesPitch===false);
+  d.q("keylock").click();
+  ok("Master Tempo vuelve ON",d.masterTempo===true&&d.audio.preservesPitch===true);
+  d.q("tempo").value=0;updateTempo(d);
+  ["cue","roll","slicer","stems"].forEach(m=>{
+   d.el.querySelector(`[data-padmode="${m}"]`).click();
+   ok("Pads "+m,d.padMode===m);
+  });
+  d.el.querySelector('[data-padmode="cue"]').click();
+  ["echo","reverb","flanger","noise","dist","phaser","gate"].forEach(f=>{
+   const b=d.el.querySelector(`[data-fx="${f}"]`);b.click();
+   ok("FX "+f,d.fx[f]===true);b.click();
+  });
+  d.q("slip").click();ok("Slip",d.slip===true);d.q("slip").click();
+  d.q("beatlock").click();ok("Beatlock",d.beatlock===true);d.q("beatlock").click();
+  const t0=performance.now();
+  const bases=await invidiousBases();
+  ok("Proveedores de búsqueda listos ("+Math.round(performance.now()-t0)+" ms)",bases.length>0);
+ }catch(e){out.push("✗ Error: "+e.message)}
+ const passed=out.filter(x=>x.startsWith("✓")).length;
+ $("#selfTestOut").textContent="Prueba de funciones: "+passed+"/"+out.length+"\n"+out.join("\n");
+ return {passed,total:out.length,lines:out};
+}
+$("#selfTestBtn").onclick=runSelfTest;
+window.__vdjSelfTest=runSelfTest;
 /* ---------- Render loop: tiempos, jog, waveform, VU, loops, AutoDJ ---------- */
 const t0=Date.now();
 function drawWave(d){

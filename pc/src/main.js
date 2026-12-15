@@ -314,6 +314,13 @@ async function createWindow() {
           before.demoTitle = document.querySelector('#deck0 [data-r="title"]')?.textContent || "";
           before.demoBpm = document.querySelector('#deck0 [data-r="bpm"]')?.value || "";
           before.demoState = document.querySelector('#deck0 [data-r="state"]')?.textContent || "";
+          if (window.__vdjSelfTest) before.selfTest = await window.__vdjSelfTest();
+          const searchStart = performance.now();
+          document.querySelector("#q").value = "daft punk one more time";
+          if (typeof doSearch === "function") await doSearch();
+          before.searchMs = Math.round(performance.now() - searchStart);
+          before.searchResults = document.querySelectorAll("#results .track").length;
+          before.searchStatus = document.querySelector("#ytStatus")?.textContent || "";
           return before;
         })()`);
         console.log("VDJ_SMOKE_RESULT " + JSON.stringify(result));
